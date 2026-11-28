@@ -473,14 +473,17 @@
       display: inline-block;
       box-shadow: 0 0 6px currentColor;
     }
-    .source-dot.netease{ background:#ff6b6b; color:#ff6b6b;}
-    .source-dot.qq     { background:#4dd0e1; color:#4dd0e1;}
-    .source-dot.kuwo   { background:#ba68c8; color:#ba68c8;}
-    .source-dot.joox   { background:#65f7c4; color:#65f7c4;}
-    .source-dot.qqmp3  { background:#ffb74d; color:#ffb74d;}
-    .source-dot.fangpiw{ background:#64b5f6; color:#64b5f6;}
-    .source-dot.buguyy { background:#a5d6a7; color:#a5d6a7;}
-    .source-dot.gequbao{ background:#f48fb1; color:#f48fb1;}
+    .source-dot.netease { background:#ff6b6b; color:#ff6b6b;}
+    .source-dot.qq      { background:#4dd0e1; color:#4dd0e1;}
+    .source-dot.kuwo    { background:#ba68c8; color:#ba68c8;}
+    .source-dot.joox    { background:#65f7c4; color:#65f7c4;}
+    .source-dot.kugou   { background:#4fc3f7; color:#4fc3f7;}
+    .source-dot.migu    { background:#ff8a65; color:#ff8a65;}
+    .source-dot.qqmp3   { background:#ffb74d; color:#ffb74d;}
+    .source-dot.fangpiw { background:#64b5f6; color:#64b5f6;}
+    .source-dot.gequbao { background:#f48fb1; color:#f48fb1;}
+    .source-dot.puduoduo{ background:#aed581; color:#aed581;}
+    .source-dot.audius  { background:#ce93d8; color:#ce93d8;}
 
     .limit-row {
       display: flex;
@@ -682,14 +685,17 @@
       gap:4px;
       background:rgba(0,0,0,0.35);
     }
-    .source-pill.source-netease{ color:#ff7b7b; background:rgba(255,107,107,0.12);}
-    .source-pill.source-qq     { color:#7ee5f0; background:rgba(77,208,225,0.12);}
-    .source-pill.source-kuwo   { color:#e2baff; background:rgba(186,104,200,0.12);}
-    .source-pill.source-joox   { color:#9dffd9; background:rgba(101,247,196,0.12);}
-    .source-pill.source-qqmp3  { color:#ffd180; background:rgba(255,183,77,0.12);}
-    .source-pill.source-fangpiw{ color:#90caf9; background:rgba(100,181,246,0.12);}
-    .source-pill.source-buguyy { color:#c8e6c9; background:rgba(165,214,167,0.12);}
-    .source-pill.source-gequbao{ color:#f8bbd0; background:rgba(244,143,177,0.12);}
+    .source-pill.source-netease { color:#ff7b7b; background:rgba(255,107,107,0.12);}
+    .source-pill.source-qq      { color:#7ee5f0; background:rgba(77,208,225,0.12);}
+    .source-pill.source-kuwo    { color:#e2baff; background:rgba(186,104,200,0.12);}
+    .source-pill.source-joox    { color:#9dffd9; background:rgba(101,247,196,0.12);}
+    .source-pill.source-kugou   { color:#81d4fa; background:rgba(79,195,247,0.12);}
+    .source-pill.source-migu    { color:#ffab91; background:rgba(255,138,101,0.12);}
+    .source-pill.source-qqmp3   { color:#ffd180; background:rgba(255,183,77,0.12);}
+    .source-pill.source-fangpiw { color:#90caf9; background:rgba(100,181,246,0.12);}
+    .source-pill.source-gequbao { color:#f8bbd0; background:rgba(244,143,177,0.12);}
+    .source-pill.source-puduoduo{ color:#c5e1a5; background:rgba(174,213,129,0.12);}
+    .source-pill.source-audius  { color:#e1bee7; background:rgba(206,147,216,0.12);}
 
     .lossless-pill {
       padding:2px 8px;
@@ -1431,7 +1437,7 @@
             <span class="icon">🔍</span>
             <span data-i18n="searchTitle">歌曲搜索</span>
           </div>
-          <span class="chip" data-i18n="searchSubtitle">多平台聚合（8 音源）</span>
+          <span class="chip" data-i18n="searchSubtitle">多平台聚合（11 音源）</span>
         </div>
         <div class="search-panel-content">
           <div class="search-row ripple-target">
@@ -1463,6 +1469,16 @@
               <span data-i18n="sourceJoox">JOOX</span>
             </label>
             <label class="source-chip ripple-target">
+              <span class="source-dot kugou"></span>
+              <input type="checkbox" data-source="kugou" checked />
+              <span data-i18n="sourceKugou">酷狗</span>
+            </label>
+            <label class="source-chip ripple-target">
+              <span class="source-dot migu"></span>
+              <input type="checkbox" data-source="migu" checked />
+              <span data-i18n="sourceMigu">咪咕</span>
+            </label>
+            <label class="source-chip ripple-target">
               <span class="source-dot qqmp3"></span>
               <input type="checkbox" data-source="qqmp3" checked />
               <span data-i18n="sourceQqmp3">米兔</span>
@@ -1473,14 +1489,19 @@
               <span data-i18n="sourceFangpiw">放屁</span>
             </label>
             <label class="source-chip ripple-target">
-              <span class="source-dot buguyy"></span>
-              <input type="checkbox" data-source="buguyy" checked />
-              <span data-i18n="sourceBuguyy">布谷</span>
-            </label>
-            <label class="source-chip ripple-target">
               <span class="source-dot gequbao"></span>
               <input type="checkbox" data-source="gequbao" checked />
               <span data-i18n="sourceGequbao">歌曲宝</span>
+            </label>
+            <label class="source-chip ripple-target">
+              <span class="source-dot puduoduo"></span>
+              <input type="checkbox" data-source="puduoduo" checked />
+              <span data-i18n="sourcePuduoduo">多多</span>
+            </label>
+            <label class="source-chip ripple-target">
+              <span class="source-dot audius"></span>
+              <input type="checkbox" data-source="audius" />
+              <span data-i18n="sourceAudius">Audius</span>
             </label>
           </div>
 
@@ -1750,7 +1771,7 @@
         shortcutFocusSearch:"聚焦搜索框",
         shortcutCloseModal:"提示：按 Esc 可以关闭弹窗。",
         searchTitle:"歌曲搜索",
-        searchSubtitle:"多平台聚合（8 音源）",
+        searchSubtitle:"多平台聚合（11 音源）",
         searchButton:"搜索",
         perSourceCount:"每个源加载",
         perSourceCountTail:"首结果",
@@ -1821,10 +1842,13 @@
         sourceQQ:"QQ音乐",
         sourceKuwo:"酷我",
         sourceJoox:"JOOX",
+        sourceKugou:"酷狗",
+        sourceMigu:"咪咕",
         sourceQqmp3:"米兔",
         sourceFangpiw:"放屁",
-        sourceBuguyy:"布谷",
         sourceGequbao:"歌曲宝",
+        sourcePuduoduo:"多多",
+        sourceAudius:"Audius",
         installApp:"安装应用",
         networkOnline:"在线",
         networkOffline:"离线",
@@ -1832,7 +1856,7 @@
         modalNewPlaylistTitle:"新建歌单",
         modalNewPlaylistDesc:"给你的歌单取一个可爱的名字吧～",
         modalImportTitle:"导入歌单",
-        modalImportDesc:"粘贴 JSON 数组后，将按网易云 / QQ / 酷我 / JOOX / 米兔 / 放屁 / 布谷 / 歌曲宝 轮转优先搜索，并创建或补充同名自建歌单。",
+        modalImportDesc:"粘贴 JSON 数组后，将按网易云 / QQ / 酷我 / JOOX / 酷狗 / 咪咕 / 米兔 / 放屁 / 歌曲宝 / 多多 轮转优先搜索，并创建或补充同名自建歌单。",
         modalImportHint:"每项至少包含 artist 和 title；同名歌单会按 artist + title 判重，每首歌从轮转到的首选源开始依次兜底搜索。",
         modalImportConfirm:"开始导入",
         modalConfirm:"确定",
@@ -1854,7 +1878,7 @@
         shortcutFocusSearch:"Focus on search box",
         shortcutCloseModal:"Tip: press Esc to close dialogs.",
         searchTitle:"Search",
-        searchSubtitle:"Multi-source (8 sources)",
+        searchSubtitle:"Multi-source (11 sources)",
         searchButton:"Search",
         perSourceCount:"Per source",
         perSourceCountTail:"results",
@@ -1925,10 +1949,13 @@
         sourceQQ:"QQ Music",
         sourceKuwo:"Kuwo",
         sourceJoox:"JOOX",
+        sourceKugou:"Kugou",
+        sourceMigu:"Migu",
         sourceQqmp3:"QQMP3",
         sourceFangpiw:"Fangpi",
-        sourceBuguyy:"Buguyy",
         sourceGequbao:"Gequbao",
+        sourcePuduoduo:"Duoduo",
+        sourceAudius:"Audius",
         installApp:"Install App",
         networkOnline:"Online",
         networkOffline:"Offline",
@@ -1936,7 +1963,7 @@
         modalNewPlaylistTitle:"Create Playlist",
         modalNewPlaylistDesc:"Give your playlist a cute name!",
         modalImportTitle:"Import Playlist",
-        modalImportDesc:"Paste a JSON array to search in a rotating priority of Netease / QQ / Kuwo / JOOX / QQMP3 / Fangpi / Buguyy / Gequbao and create or update a playlist with the same name.",
+        modalImportDesc:"Paste a JSON array to search in a rotating priority of Netease / QQ / Kuwo / JOOX / Kugou / Migu / QQMP3 / Fangpi / Gequbao / Duoduo and create or update a playlist with the same name.",
         modalImportHint:"Each item needs artist and title; duplicate checks use artist + title, and each song falls back through the rotated source order.",
         modalImportConfirm:"Import Now",
         modalConfirm:"Confirm",
@@ -1944,17 +1971,20 @@
       }
     };
 
-    const SOURCE_ORDER = ['netease','qq','kuwo','joox','qqmp3','fangpiw','buguyy','gequbao'];
-    const PROXY_SOURCES = new Set(['qqmp3','fangpiw','buguyy','gequbao']);
+    const SOURCE_ORDER = ['netease','qq','kuwo','joox','kugou','migu','qqmp3','fangpiw','gequbao','puduoduo','audius'];
+    const PROXY_SOURCES = new Set(['qqmp3','fangpiw','gequbao','audius']);
     const SOURCE_I18N_KEY = {
       netease:'sourceNetease',
       qq:'sourceQQ',
       kuwo:'sourceKuwo',
       joox:'sourceJoox',
+      kugou:'sourceKugou',
+      migu:'sourceMigu',
       qqmp3:'sourceQqmp3',
       fangpiw:'sourceFangpiw',
-      buguyy:'sourceBuguyy',
-      gequbao:'sourceGequbao'
+      gequbao:'sourceGequbao',
+      puduoduo:'sourcePuduoduo',
+      audius:'sourceAudius'
     };
 
     function getSourceLabelKey(source){
@@ -1974,10 +2004,13 @@
         qq:true,
         kuwo:true,
         joox:false,
+        kugou:true,
+        migu:true,
         qqmp3:true,
         fangpiw:true,
-        buguyy:true,
-        gequbao:true
+        gequbao:true,
+        puduoduo:true,
+        audius:false
       };
     }
 
@@ -2110,7 +2143,7 @@
     }
 
     function toPersistedTrack(track){
-      if(!track || !track.uid || !track.source || track.source==='migu') return null;
+      if(!track || !track.uid || !track.source || track.source==='buguyy') return null;
       return {
         uid:track.uid,
         source:track.source,
@@ -2121,6 +2154,7 @@
         pageUrl:track.pageUrl||null,
         keyword:track.keyword||'',
         displayIndex:Number.isFinite(track.displayIndex)?track.displayIndex:null,
+        apicxIndex:Number.isFinite(track.apicxIndex)?track.apicxIndex:null,
         requestNum:Number.isFinite(track.requestNum)?track.requestNum:null,
         songid:track.songid||null,
         songMid:track.songMid||null,
@@ -2528,9 +2562,9 @@
     // ===================== 歌单缓存 / 导出 =====================
 
     function serializeTrack(track){
-      if(!track || track.source === 'migu') return null;
+      if(!track || track.source === 'buguyy') return null;
       const keys=[
-        'uid','source','displayIndex','requestNum','keyword','songid','songMid','qqId','qqSearchKey','qqIndex',
+        'uid','source','displayIndex','apicxIndex','requestNum','keyword','songid','songMid','qqId','qqSearchKey','qqIndex',
         'jooxIndex','jooxSongId','jooxSongMid','title','artist','album','cover','pageUrl',
         'quality','qualityLabel','qqQualityText','jooxQualityText','pay','importKey'
       ];
@@ -2546,7 +2580,7 @@
     }
 
     function deserializeTrack(raw){
-      if(raw && raw.source === 'migu') return null;
+      if(raw && raw.source === 'buguyy') return null;
       const track=serializeTrack(raw);
       if(!track) return null;
       track.detailsLoaded=false;
@@ -2839,92 +2873,130 @@
       return added;
     }
 
-    // QQ 搜索：vkeys tencent API（支持直接 CORS 与分页）
+    // QQ 搜索：优先 apicx qq.music.bot（320K VIP 完整直链），分页或空结果回退 vkeys
     async function searchQQ(kw, page, num) {
       const p = Math.max(1, page || 1);
       const n = Math.max(1, num || 10);
-      const url = `https://api.vkeys.cn/v2/music/tencent?word=${encodeURIComponent(kw)}&page=${encodeURIComponent(p)}&num=${encodeURIComponent(n)}`;
       let added = 0;
 
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        const data = json && json.code === 200 && Array.isArray(json.data) ? json.data : [];
-        if (!data.length) return 0;
+      if (p === 1) {
+        try {
+          const url = `https://apicx.asia/api/qq.music.bot?msg=${encodeURIComponent(kw)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          const songs = json && json.code === 200 && json.data && Array.isArray(json.data.songs) ? json.data.songs : [];
+          songs.slice(0, n).forEach((it, idx) => {
+            const mid = (it.song_id || '').toString().trim();
+            if (!mid) return;
+            const uid = `qq-${mid}`;
+            if (state.trackMap.has(uid)) return;
+            const indexInList = it.index || (idx + 1);
+            const track = {
+              uid,
+              source: 'qq',
+              displayIndex: indexInList,
+              apicxIndex: indexInList,
+              keyword: kw,
+              qqSearchKey: kw,
+              qqIndex: indexInList,
+              qqId: mid,
+              songid: mid,
+              songMid: mid,
+              title: it.name || '',
+              artist: it.artist || '',
+              album: it.album || '',
+              cover: normalizeHttpsUrl(it.cover || it.album_pic),
+              audioUrl: null,
+              lrc: null,
+              lrcUrl: null,
+              detailsLoaded: false,
+              quality: null,
+              qualityLabel: null
+            };
+            state.trackMap.set(uid, track);
+            state.searchResults.push(track);
+            added++;
+          });
+        } catch (e) {
+          console.error('qq search (apicx)', e);
+        }
+      }
 
-        data.forEach((it, idx) => {
-          const mid = (it.mid || it.id || '').toString().trim();
-          if (!mid) return;
+      if (added === 0 || p > 1) {
+        try {
+          const url = `https://api.vkeys.cn/v2/music/tencent?word=${encodeURIComponent(kw)}&page=${encodeURIComponent(p)}&num=${encodeURIComponent(n)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          const data = json && json.code === 200 && Array.isArray(json.data) ? json.data : [];
+          data.forEach((it, idx) => {
+            const mid = (it.mid || it.id || '').toString().trim();
+            if (!mid) return;
 
-          const uid = `qq-${mid}`;
-          if (state.trackMap.has(uid)) return;
+            const uid = `qq-${mid}`;
+            if (state.trackMap.has(uid)) return;
 
-          const indexInList = (p - 1) * n + (idx + 1);
-          const track = {
-            uid,
-            source: 'qq',
-            displayIndex: indexInList,
-            keyword: kw,
-            qqSearchKey: kw,
-            qqIndex: indexInList,
-            qqId: mid,
-            songid: mid,
-            songMid: mid,
-            title: it.song || '',
-            artist: it.singer || '',
-            album: it.album || '',
-            cover: normalizeHttpsUrl(it.cover),
-            audioUrl: null,
-            lrc: null,
-            lrcUrl: null,
-            detailsLoaded: false,
-            quality: null,
-            qualityLabel: null,
-            qqQualityText: it.pay || null,
-            pay: it.pay || null
-          };
+            const indexInList = (p - 1) * n + (idx + 1);
+            const track = {
+              uid,
+              source: 'qq',
+              displayIndex: indexInList,
+              keyword: kw,
+              qqSearchKey: kw,
+              qqIndex: indexInList,
+              qqId: mid,
+              songid: mid,
+              songMid: mid,
+              title: it.song || '',
+              artist: it.singer || '',
+              album: it.album || '',
+              cover: normalizeHttpsUrl(it.cover),
+              audioUrl: null,
+              lrc: null,
+              lrcUrl: null,
+              detailsLoaded: false,
+              quality: null,
+              qualityLabel: null,
+              qqQualityText: it.pay || null,
+              pay: it.pay || null
+            };
 
-          state.trackMap.set(uid, track);
-          state.searchResults.push(track);
-          added++;
-        });
-      } catch (e) {
-        console.error('qq search (vkeys)', e);
+            state.trackMap.set(uid, track);
+            state.searchResults.push(track);
+            added++;
+          });
+        } catch (e) {
+          console.error('qq search (vkeys)', e);
+        }
       }
 
       return added;
     }
 
-    // 酷我搜索：星之阁 Kuwo_BD_new（支持直接 CORS）
+    // 酷我搜索：优先 apicx kuwo_music（320K + 完整歌词），回退星之阁 Kuwo_BD_new
     async function searchKuwo(kw, limit){
-      const url=`https://api.xingzhige.com/API/Kuwo_BD_new/?name=${encodeURIComponent(kw)}&limit=${encodeURIComponent(limit)}`;
       let added=0;
       try{
+        const url=`https://apicx.asia/api/kuwo_music?msg=${encodeURIComponent(kw)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
         const res=await fetch(url);
         const json=await res.json();
-        const data=json && json.code===0 && Array.isArray(json.data) ? json.data : [];
-        if(!data.length) return 0;
-
-        data.forEach((it, idx)=>{
-          const rid=(it.id ?? '').toString().trim();
-          if(!rid)return;
-
+        const songs=json && json.code===200 && json.data && Array.isArray(json.data.songs) ? json.data.songs : [];
+        songs.slice(0, limit || songs.length).forEach((it, idx)=>{
+          const rid=(it.song_id ?? '').toString().trim();
+          if(!rid) return;
           const uid=`kuwo-${rid}`;
-          if(state.trackMap.has(uid))return;
-
+          if(state.trackMap.has(uid)) return;
+          const indexInList=it.index || (idx+1);
           const track={
             uid,
             source:'kuwo',
-            displayIndex:idx+1,
+            displayIndex:indexInList,
+            apicxIndex:indexInList,
             keyword:kw,
             songid:rid,
-
-            title:it.songname||'',
-            artist:it.name||'',
+            title:it.name||'',
+            artist:it.singer||'',
             album:it.album||'',
-
             cover:normalizeHttpsUrl(it.cover),
-            pageUrl:it.songurl||null,
             audioUrl:null,
             lrc:null,
             lrcUrl:null,
@@ -2932,18 +3004,179 @@
             quality:null,
             qualityLabel:null
           };
-
           state.trackMap.set(uid,track);
           state.searchResults.push(track);
           added++;
         });
       }catch(e){
-        console.error('kuwo search (xingzhige)',e);
+        console.error('kuwo search (apicx)',e);
+      }
+
+      if(added===0){
+        try{
+          const url=`https://api.xingzhige.com/API/Kuwo_BD_new/?name=${encodeURIComponent(kw)}&limit=${encodeURIComponent(limit)}`;
+          const res=await fetch(url);
+          const json=await res.json();
+          const data=json && json.code===0 && Array.isArray(json.data) ? json.data : [];
+          data.forEach((it, idx)=>{
+            const rid=(it.id ?? '').toString().trim();
+            if(!rid)return;
+            const uid=`kuwo-${rid}`;
+            if(state.trackMap.has(uid))return;
+            const track={
+              uid,
+              source:'kuwo',
+              displayIndex:idx+1,
+              keyword:kw,
+              songid:rid,
+              title:it.songname||'',
+              artist:it.name||'',
+              album:it.album||'',
+              cover:normalizeHttpsUrl(it.cover),
+              pageUrl:it.songurl||null,
+              audioUrl:null,
+              lrc:null,
+              lrcUrl:null,
+              detailsLoaded:false,
+              quality:null,
+              qualityLabel:null
+            };
+            state.trackMap.set(uid,track);
+            state.searchResults.push(track);
+            added++;
+          });
+        }catch(e){
+          console.error('kuwo search (xingzhige)',e);
+        }
       }
       return added;
     }
 
-    // 代理音源搜索：米兔(qqmp3) / 放屁(fangpiw) / 布谷(buguyy) / 歌曲宝(gequbao)
+    // 酷狗搜索：apicx kugou.music.bot（支持直连 CORS、320K VIP 完整直链与歌词）
+    async function searchKugou(kw, limit){
+      const url=`https://apicx.asia/api/kugou.music.bot?msg=${encodeURIComponent(kw)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+      let added=0;
+      try{
+        const res=await fetch(url);
+        const json=await res.json();
+        const songs=json && json.code===200 && json.data && Array.isArray(json.data.songs) ? json.data.songs : [];
+        songs.slice(0, limit || songs.length).forEach((it, idx)=>{
+          const sid=(it.song_id || '').toString().trim();
+          if(!sid) return;
+          const uid=`kugou-${sid}`;
+          if(state.trackMap.has(uid)) return;
+          const indexInList=it.index || (idx+1);
+          const track={
+            uid,
+            source:'kugou',
+            displayIndex:indexInList,
+            apicxIndex:indexInList,
+            keyword:kw,
+            songid:sid,
+            title:it.name||'',
+            artist:it.artist||'',
+            album:it.album||'',
+            cover:normalizeHttpsUrl(it.cover),
+            audioUrl:null,
+            lrc:null,
+            lrcUrl:null,
+            detailsLoaded:false,
+            quality:null,
+            qualityLabel:null
+          };
+          state.trackMap.set(uid,track);
+          state.searchResults.push(track);
+          added++;
+        });
+      }catch(e){
+        console.error('kugou search',e);
+      }
+      return added;
+    }
+
+    // 咪咕搜索：apicx migu（支持直连 CORS、320K 直链与歌词）
+    async function searchMigu(kw, limit){
+      const url=`https://apicx.asia/api/migu?gm=${encodeURIComponent(kw)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+      let added=0;
+      try{
+        const res=await fetch(url);
+        const json=await res.json();
+        const list=json && json.code===200 && Array.isArray(json.data) ? json.data : [];
+        list.slice(0, limit || list.length).forEach((it, idx)=>{
+          const sid=(it.contentId || it.copyrightId || it.songId || it.id || '').toString().trim();
+          if(!sid) return;
+          const uid=`migu-${sid}`;
+          if(state.trackMap.has(uid)) return;
+          const indexInList=it.n || (idx+1);
+          const track={
+            uid,
+            source:'migu',
+            displayIndex:indexInList,
+            apicxIndex:indexInList,
+            keyword:kw,
+            songid:sid,
+            title:it.title||'',
+            artist:it.singer||'',
+            album:it.album||'',
+            cover:normalizeHttpsUrl(it.artwork),
+            audioUrl:null,
+            lrc:null,
+            lrcUrl:null,
+            detailsLoaded:false,
+            quality:null,
+            qualityLabel:null
+          };
+          state.trackMap.set(uid,track);
+          state.searchResults.push(track);
+          added++;
+        });
+      }catch(e){
+        console.error('migu search',e);
+      }
+      return added;
+    }
+
+    // 多多音乐（gequbao.cc / puduoduo.top，支持直连 CORS）
+    async function searchPuduoduo(kw, limit){
+      const url=`https://puduoduo.top/api.php?act=searchmusic&word=${encodeURIComponent(kw)}&limit=${encodeURIComponent(limit)}`;
+      let added=0;
+      try{
+        const res=await fetch(url);
+        const json=await res.json();
+        const songs=json && json.code===200 && json.data && Array.isArray(json.data.songs) ? json.data.songs : [];
+        songs.slice(0, limit || songs.length).forEach((it, idx)=>{
+          const sid=(it.id ?? '').toString().trim();
+          if(!sid) return;
+          const uid=`puduoduo-${sid}`;
+          if(state.trackMap.has(uid)) return;
+          const track={
+            uid,
+            source:'puduoduo',
+            displayIndex:idx+1,
+            keyword:kw,
+            songid:sid,
+            title:it.name||'',
+            artist:it.artists||'',
+            album:it.album||'',
+            cover:normalizeHttpsUrl(it.picUrl),
+            audioUrl:null,
+            lrc:null,
+            lrcUrl:null,
+            detailsLoaded:false,
+            quality:null,
+            qualityLabel:null
+          };
+          state.trackMap.set(uid,track);
+          state.searchResults.push(track);
+          added++;
+        });
+      }catch(e){
+        console.error('puduoduo search',e);
+      }
+      return added;
+    }
+
+    // 代理音源搜索：米兔(qqmp3) / 放屁(fangpiw) / 歌曲宝(gequbao) / Audius(audius)
     async function searchProxySource(source, kw, limit){
       let added=0;
       try{
@@ -3211,10 +3444,113 @@
       }
     }
 
+    async function fetchKugouCandidates(kw,limit){
+      const url=`https://apicx.asia/api/kugou.music.bot?msg=${encodeURIComponent(kw)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+      try{
+        const res=await fetch(url);
+        const json=await res.json();
+        const songs=json && json.code===200 && json.data && Array.isArray(json.data.songs) ? json.data.songs : [];
+        return songs.slice(0,limit).map((it,idx)=>{
+          const sid=(it.song_id || '').toString().trim();
+          const n=it.index || (idx+1);
+          return {
+            uid:`kugou-${sid}`,
+            source:'kugou',
+            displayIndex:n,
+            apicxIndex:n,
+            keyword:kw,
+            songid:sid,
+            title:it.name||'',
+            artist:it.artist||'',
+            album:it.album||'',
+            cover:normalizeHttpsUrl(it.cover),
+            audioUrl:null,
+            lrc:null,
+            lrcUrl:null,
+            detailsLoaded:false,
+            quality:null,
+            qualityLabel:null
+          };
+        }).filter(track=>track.songid);
+      }catch(e){
+        console.error('kugou import',e);
+        return [];
+      }
+    }
+
+    async function fetchMiguCandidates(kw,limit){
+      const url=`https://apicx.asia/api/migu?gm=${encodeURIComponent(kw)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+      try{
+        const res=await fetch(url);
+        const json=await res.json();
+        const list=json && json.code===200 && Array.isArray(json.data) ? json.data : [];
+        return list.slice(0,limit).map((it,idx)=>{
+          const sid=(it.contentId || it.copyrightId || it.songId || it.id || '').toString().trim();
+          const n=it.n || (idx+1);
+          return {
+            uid:`migu-${sid}`,
+            source:'migu',
+            displayIndex:n,
+            apicxIndex:n,
+            keyword:kw,
+            songid:sid,
+            title:it.title||'',
+            artist:it.singer||'',
+            album:it.album||'',
+            cover:normalizeHttpsUrl(it.artwork),
+            audioUrl:null,
+            lrc:null,
+            lrcUrl:null,
+            detailsLoaded:false,
+            quality:null,
+            qualityLabel:null
+          };
+        }).filter(track=>track.songid);
+      }catch(e){
+        console.error('migu import',e);
+        return [];
+      }
+    }
+
+    async function fetchPuduoduoCandidates(kw,limit){
+      const url=`https://puduoduo.top/api.php?act=searchmusic&word=${encodeURIComponent(kw)}&limit=${encodeURIComponent(limit)}`;
+      try{
+        const res=await fetch(url);
+        const json=await res.json();
+        const songs=json && json.code===200 && json.data && Array.isArray(json.data.songs) ? json.data.songs : [];
+        return songs.slice(0,limit).map((it,idx)=>{
+          const sid=(it.id ?? '').toString().trim();
+          return {
+            uid:`puduoduo-${sid}`,
+            source:'puduoduo',
+            displayIndex:idx+1,
+            keyword:kw,
+            songid:sid,
+            title:it.name||'',
+            artist:it.artists||'',
+            album:it.album||'',
+            cover:normalizeHttpsUrl(it.picUrl),
+            audioUrl:null,
+            lrc:null,
+            lrcUrl:null,
+            detailsLoaded:false,
+            quality:null,
+            qualityLabel:null
+          };
+        }).filter(track=>track.songid);
+      }catch(e){
+        console.error('puduoduo import',e);
+        return [];
+      }
+    }
+
     async function fetchCandidatesForSource(source,kw,limit){
       if(source==='netease') return fetchNeteaseCandidates(kw,limit);
       if(source==='qq') return fetchQQCandidates(kw,limit);
       if(source==='kuwo') return fetchKuwoCandidates(kw,limit);
+      if(source==='kugou') return fetchKugouCandidates(kw,limit);
+      if(source==='migu') return fetchMiguCandidates(kw,limit);
+      if(source==='puduoduo') return fetchPuduoduoCandidates(kw,limit);
       if(PROXY_SOURCES.has(source)) return fetchProxySourceCandidates(source,kw,limit);
       return fetchJooxCandidates(kw,limit);
     }
@@ -3303,6 +3639,9 @@
         else if(s==='qq')tasks.push(searchQQ(kw, state.perSourcePage.qq || 1, state.perSourceLimit));
         else if(s==='kuwo')tasks.push(searchKuwo(kw,limit));
         else if(s==='joox')tasks.push(searchJoox(kw,limit));
+        else if(s==='kugou')tasks.push(searchKugou(kw,limit));
+        else if(s==='migu')tasks.push(searchMigu(kw,limit));
+        else if(s==='puduoduo')tasks.push(searchPuduoduo(kw,limit));
         else if(PROXY_SOURCES.has(s))tasks.push(searchProxySource(s,kw,limit));
       }
       let added=0;
@@ -3447,30 +3786,71 @@
       return null;
     }
 
-    // QQ 详情：vkeys tencent geturl + VIP 曲目完整音频自动兜底 + lyric API
+    // QQ 详情：优先 apicx qq.music.bot（原生 320K VIP 完整直链与歌词），失败时回退 vkeys + 跨源完整版
     async function fetchQQDetails(track) {
       const mid = (track.qqId || track.songMid || track.songid || '').toString().trim();
-      if (!mid) return;
+      const kw = (track.qqSearchKey || track.keyword || [track.title, track.artist].filter(Boolean).join(' ')).trim();
+      const apicxIdx = track.apicxIndex || track.qqIndex || track.displayIndex;
 
       try {
         let d = null;
-        for (const qParam of ['&quality=8', '']) {
-          try {
-            const url = `https://api.vkeys.cn/v2/music/tencent/geturl?mid=${encodeURIComponent(mid)}${qParam}`;
-            const res = await fetch(url);
-            const json = await res.json();
-            if (json && json.code === 200 && json.data && json.data.url) {
-              d = json.data;
-              break;
-            }
-          } catch (e) {}
-        }
-
-        const isPreviewOnly = !!(d && /试听/.test(String(d.quality || '')));
-        let resolvedUrl = d && d.url && !isPreviewOnly ? normalizeHttpsUrl(d.url) : null;
+        let resolvedUrl = null;
         let fallbackMatch = null;
 
-        // QQ VIP 曲目在 vkeys 上常返回 503 或仅 30 秒试听，这里自动匹配完整版音源
+        // 1. 优先通过 apicx qq.music.bot 获取 320K 完整版 + 歌词
+        if (kw && apicxIdx) {
+          try {
+            const url = `https://apicx.asia/api/qq.music.bot?msg=${encodeURIComponent(kw)}&n=${encodeURIComponent(apicxIdx)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+            const res = await fetch(url);
+            const json = await res.json();
+            if (json && json.code === 200 && json.data && json.data.play_url) {
+              const bd = json.data;
+              const matchSame = !mid || !bd.song_id || String(bd.song_id) === mid;
+              if (matchSame) {
+                resolvedUrl = normalizeHttpsUrl(bd.play_url);
+                track.title = bd.name || track.title;
+                track.artist = bd.artist || track.artist;
+                track.album = bd.album || track.album || '';
+                track.cover = normalizeHttpsUrl(bd.album_pic || bd.cover) || track.cover;
+                track.pageUrl = bd.song_link || track.pageUrl;
+                if (typeof bd.lyrics === 'string' && bd.lyrics.trim()) {
+                  track.lrc = bd.lyrics;
+                }
+                const qText = `${bd.quality_name || ''} ${bd.br || ''}`.toLowerCase();
+                if (/lossless|无损|flac/.test(qText)) {
+                  track.quality = 'lossless';
+                  track.qualityLabel = 'LOSSLESS';
+                } else {
+                  track.quality = '320k';
+                  track.qualityLabel = '320K';
+                }
+              }
+            }
+          } catch (e) {
+            console.warn('qq detail (apicx) failed', e);
+          }
+        }
+
+        // 2. 回退 vkeys geturl
+        if (!resolvedUrl && mid) {
+          for (const qParam of ['&quality=8', '']) {
+            try {
+              const url = `https://api.vkeys.cn/v2/music/tencent/geturl?mid=${encodeURIComponent(mid)}${qParam}`;
+              const res = await fetch(url);
+              const json = await res.json();
+              if (json && json.code === 200 && json.data && json.data.url) {
+                d = json.data;
+                break;
+              }
+            } catch (e) {}
+          }
+          const isPreviewOnly = !!(d && /试听/.test(String(d.quality || '')));
+          if (d && d.url && !isPreviewOnly) {
+            resolvedUrl = normalizeHttpsUrl(d.url);
+          }
+        }
+
+        // 3. 若仍未拿到完整版，自动跨源匹配完整音频
         if (!resolvedUrl) {
           fallbackMatch = await resolveCrossSourceAudioForTrack(track);
           if (fallbackMatch && fallbackMatch.url) {
@@ -3478,13 +3858,13 @@
           }
         }
 
-        // 若跨源也未命中，再退回 vkeys 试听链接（优先已拿到的 preview，否则尝试 choose=1）
+        // 4. 最终兜底：vkeys 试听链接
         if (!resolvedUrl && d && d.url) {
           resolvedUrl = normalizeHttpsUrl(d.url);
         }
         if (!resolvedUrl) {
           try {
-            const word = [track.title, track.artist].filter(Boolean).join(' ') || track.keyword || '';
+            const word = [track.title, track.artist].filter(Boolean).join(' ') || kw;
             if (word) {
               const cr = await fetch(`https://api.vkeys.cn/v2/music/tencent?word=${encodeURIComponent(word)}&choose=1`);
               const cj = await cr.json();
@@ -3511,7 +3891,7 @@
           track.quality = fallbackMatch.quality;
           track.qualityLabel = fallbackMatch.qualityLabel;
           if (!track.lrc && fallbackMatch.lrc) track.lrc = fallbackMatch.lrc;
-        } else {
+        } else if (!track.qualityLabel) {
           const qText = `${(d && d.quality) || ''} ${(d && d.kbps) || ''}`.toLowerCase();
           if (/lossless|无损|flac|sq|hi-res|母带/.test(qText)) {
             track.quality = 'lossless';
@@ -3530,7 +3910,7 @@
           }
         }
 
-        if (!track.lrc) {
+        if (!track.lrc && mid) {
           try {
             const lr = await fetch(`https://api.vkeys.cn/v2/music/tencent/lyric?mid=${encodeURIComponent(mid)}`);
             const lj = await lr.json();
@@ -3544,58 +3924,196 @@
 
         track.detailsLoaded = true;
       } catch (e) {
-        console.error('qq detail (vkeys)', e);
+        console.error('qq detail', e);
       }
     }
 
     async function fetchKuwoDetails(track){
       const kw = (track.keyword || `${track.title || ''} ${track.artist || ''}`).trim();
-      const n = track.displayIndex || 1;
-      const api=`https://api.xingzhige.com/API/Kuwo_BD_new/?name=${encodeURIComponent(kw)}&n=${encodeURIComponent(n)}`;
-      const res=await fetch(api);
-      const j=await res.json();
-      if(!j || j.code!==0 || !j.data) throw new Error('kuwo xingzhige detail failed');
+      const n = track.apicxIndex || track.displayIndex || 1;
+      let loaded = false;
 
-      const d=j.data;
-      const audioUrl = normalizeHttpsUrl(d.raw && d.raw.audioHttpsUrl) || normalizeHttpsUrl(d.src) || track.audioUrl;
-      Object.assign(track,{
-        title:d.songname || track.title,
-        artist:d.name || track.artist,
-        album:d.album || track.album,
-        cover:normalizeHttpsUrl(d.cover) || track.cover,
-        songid:String(d.id ?? track.songid ?? ''),
-        pageUrl:d.songurl || track.pageUrl,
-        audioUrl,
-        lrcUrl:null
-      });
-
-      const qualityText=`${d.quality||''} ${d.kbps||''} ${(d.raw && d.raw.format)||''}`.toLowerCase();
-      if(/lossless|无损|flac|wav|ape|alac|aiff|zp|sq/.test(qualityText)){
-        track.quality='lossless';
-        track.qualityLabel='LOSSLESS';
-      }else if(/320/.test(qualityText)){
-        track.quality='320k';
-        track.qualityLabel='320K';
-      }else if(/128|192/.test(qualityText)){
-        const m=qualityText.match(/(128|192)/);
-        track.quality=m[1]+'k';
-        track.qualityLabel=m[1]+'K';
-      }else if(track.audioUrl){
-        const q=inferQualityFromUrl(track.audioUrl);
-        track.quality=q.tag;
-        track.qualityLabel=q.label;
+      // 1. 优先 apicx kuwo_music（320K 完整版 + 完整歌词）
+      try{
+        const api=`https://apicx.asia/api/kuwo_music?msg=${encodeURIComponent(kw)}&n=${encodeURIComponent(n)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+        const res=await fetch(api);
+        const j=await res.json();
+        if(j && j.code===200 && j.data && j.data.play_url){
+          const d=j.data;
+          const lrcFromRaw=formatKuwoLrcList(d.lyrics && d.lyrics.raw);
+          const lrcFromFmt=(typeof d.lyrics?.formatted === 'string' && d.lyrics.formatted.trim()) ? d.lyrics.formatted : null;
+          Object.assign(track,{
+            title:d.name || track.title,
+            artist:d.singer || track.artist,
+            album:d.album || track.album,
+            cover:normalizeHttpsUrl(d.cover) || track.cover,
+            songid:String(d.song_id ?? track.songid ?? ''),
+            audioUrl:normalizeHttpsUrl(d.play_url),
+            lrc:lrcFromRaw || lrcFromFmt || track.lrc || null,
+            lrcUrl:null
+          });
+          const qText=`${d.bitrate||''} ${track.audioUrl||''}`.toLowerCase();
+          if(/flac|lossless|无损/.test(qText)){
+            track.quality='lossless'; track.qualityLabel='LOSSLESS';
+          }else if(/320|m800/.test(qText)){
+            track.quality='320k'; track.qualityLabel='320K';
+          }else if(track.audioUrl){
+            const q=inferQualityFromUrl(track.audioUrl);
+            track.quality=q.tag; track.qualityLabel=q.label;
+          }
+          loaded=true;
+        }
+      }catch(e){
+        console.warn('kuwo apicx detail failed', e);
       }
 
-      if(!track.lrc && track.songid){
-        try{
-          const lr=await fetch(`https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId=${encodeURIComponent(track.songid)}`);
-          const lj=await lr.json();
-          track.lrc=formatKuwoLrcList(lj && lj.data && lj.data.lrclist) || track.lrc || null;
-        }catch(le){
-          console.warn('kuwo lrc failed', le);
+      // 2. 回退星之阁 Kuwo_BD_new + 官方歌词
+      if(!loaded){
+        const api=`https://api.xingzhige.com/API/Kuwo_BD_new/?name=${encodeURIComponent(kw)}&n=${encodeURIComponent(track.displayIndex || 1)}`;
+        const res=await fetch(api);
+        const j=await res.json();
+        if(!j || j.code!==0 || !j.data) throw new Error('kuwo detail failed');
+
+        const d=j.data;
+        const audioUrl = normalizeHttpsUrl(d.raw && d.raw.audioHttpsUrl) || normalizeHttpsUrl(d.src) || track.audioUrl;
+        Object.assign(track,{
+          title:d.songname || track.title,
+          artist:d.name || track.artist,
+          album:d.album || track.album,
+          cover:normalizeHttpsUrl(d.cover) || track.cover,
+          songid:String(d.id ?? track.songid ?? ''),
+          pageUrl:d.songurl || track.pageUrl,
+          audioUrl,
+          lrcUrl:null
+        });
+
+        const qualityText=`${d.quality||''} ${d.kbps||''} ${(d.raw && d.raw.format)||''}`.toLowerCase();
+        if(/lossless|无损|flac|wav|ape|alac|aiff|zp|sq/.test(qualityText)){
+          track.quality='lossless';
+          track.qualityLabel='LOSSLESS';
+        }else if(/320/.test(qualityText)){
+          track.quality='320k';
+          track.qualityLabel='320K';
+        }else if(/128|192/.test(qualityText)){
+          const m=qualityText.match(/(128|192)/);
+          track.quality=m[1]+'k';
+          track.qualityLabel=m[1]+'K';
+        }else if(track.audioUrl){
+          const q=inferQualityFromUrl(track.audioUrl);
+          track.quality=q.tag;
+          track.qualityLabel=q.label;
+        }
+
+        if(!track.lrc && track.songid){
+          try{
+            const lr=await fetch(`https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId=${encodeURIComponent(track.songid)}`);
+            const lj=await lr.json();
+            track.lrc=formatKuwoLrcList(lj && lj.data && lj.data.lrclist) || track.lrc || null;
+          }catch(le){
+            console.warn('kuwo lrc failed', le);
+          }
         }
       }
 
+      track.detailsLoaded=true;
+    }
+
+    async function fetchKugouDetails(track){
+      const kw=(track.keyword || [track.title, track.artist].filter(Boolean).join(' ')).trim();
+      const n=track.apicxIndex || track.displayIndex || 1;
+      const api=`https://apicx.asia/api/kugou.music.bot?msg=${encodeURIComponent(kw)}&n=${encodeURIComponent(n)}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+      const res=await fetch(api);
+      const j=await res.json();
+      if(!j || j.code!==200 || !j.data || !j.data.play_url) throw new Error('kugou detail failed');
+
+      const d=j.data;
+      Object.assign(track,{
+        title:d.name || track.title,
+        artist:d.artist || track.artist,
+        album:(d.album && d.album!=='未知专辑') ? d.album : (track.album || ''),
+        cover:normalizeHttpsUrl(d.cover) || track.cover,
+        pageUrl:d.song_link || track.pageUrl,
+        audioUrl:normalizeHttpsUrl(d.play_url),
+        lrc:(typeof d.lyrics==='string' && d.lyrics.trim()) ? d.lyrics : (track.lrc || null),
+        lrcUrl:null,
+        detailsLoaded:true
+      });
+
+      const qText=`${d.quality_name||''} ${track.audioUrl||''}`.toLowerCase();
+      if(/lossless|无损|flac/.test(qText)){
+        track.quality='lossless'; track.qualityLabel='LOSSLESS';
+      }else if(/320/.test(qText)){
+        track.quality='320k'; track.qualityLabel='320K';
+      }else if(track.audioUrl){
+        const q=inferQualityFromUrl(track.audioUrl);
+        track.quality=q.tag; track.qualityLabel=q.label;
+      }
+    }
+
+    async function fetchMiguDetails(track){
+      const kw=(track.keyword || [track.title, track.artist].filter(Boolean).join(' ')).trim();
+      const n=track.apicxIndex || track.displayIndex || 1;
+      let d=null;
+      for(const br of ['HQ','PQ']){
+        try{
+          const api=`https://apicx.asia/api/migu?gm=${encodeURIComponent(kw)}&n=${encodeURIComponent(n)}&br=${br}&token=${encodeURIComponent(JOOX_TOKEN)}`;
+          const res=await fetch(api);
+          const j=await res.json();
+          if(j && j.code===200 && j.data && j.data.url){
+            d=j.data;
+            break;
+          }
+        }catch(e){}
+      }
+      if(!d || !d.url) throw new Error('migu detail failed');
+
+      Object.assign(track,{
+        title:d.title || track.title,
+        artist:d.singer || track.artist,
+        album:d.album || track.album,
+        cover:normalizeHttpsUrl(d.artwork) || track.cover,
+        audioUrl:normalizeHttpsUrl(d.url),
+        lrc:(typeof d.lyric==='string' && d.lyric.trim()) ? d.lyric : (track.lrc || null),
+        lrcUrl:null,
+        detailsLoaded:true
+      });
+
+      const qText=`${d.quality||''} ${d.bitrate||''} ${d.quality_code||''}`.toLowerCase();
+      if(/sq|lossless|无损|flac/.test(qText)){
+        track.quality='lossless'; track.qualityLabel='LOSSLESS';
+      }else if(/320|hq|高清/.test(qText)){
+        track.quality='320k'; track.qualityLabel='320K';
+      }else if(track.audioUrl){
+        const q=inferQualityFromUrl(track.audioUrl);
+        track.quality=q.tag; track.qualityLabel=q.label;
+      }
+    }
+
+    async function fetchPuduoduoDetails(track){
+      const id=(track.songid || '').toString().trim();
+      if(!id) throw new Error('puduoduo id missing');
+      const urlRes=await fetch(`https://puduoduo.top/api.php?act=musicurl&id=${encodeURIComponent(id)}&quality=standard`);
+      const urlJson=await urlRes.json();
+      const audioUrl=normalizeHttpsUrl(urlJson && urlJson.data && urlJson.data.url);
+      if(!audioUrl) throw new Error('puduoduo url unavailable');
+
+      track.audioUrl=audioUrl;
+      track.pageUrl=`https://www.gequbao.cc/player.html?id=${encodeURIComponent(id)}`;
+      const q=inferQualityFromUrl(audioUrl);
+      track.quality=q.tag;
+      track.qualityLabel=q.label;
+
+      if(!track.lrc){
+        try{
+          const lr=await fetch(`https://puduoduo.top/api.php?act=lyric&id=${encodeURIComponent(id)}`);
+          const lj=await lr.json();
+          if(lj && lj.code===200 && lj.data && typeof lj.data.lyric==='string' && lj.data.lyric.trim()){
+            track.lrc=lj.data.lyric;
+          }
+        }catch(e){
+          console.warn('puduoduo lyric failed', e);
+        }
+      }
       track.detailsLoaded=true;
     }
 
@@ -3719,6 +4237,9 @@
       if(track.source==='netease') await fetchNeteaseDetails(track);
       else if(track.source==='kuwo') await fetchKuwoDetails(track);
       else if(track.source==='joox') await fetchJooxDetails(track);
+      else if(track.source==='kugou') await fetchKugouDetails(track);
+      else if(track.source==='migu') await fetchMiguDetails(track);
+      else if(track.source==='puduoduo') await fetchPuduoduoDetails(track);
       else if(PROXY_SOURCES.has(track.source)) await fetchProxySourceDetails(track);
       else await fetchQQDetails(track);
     }

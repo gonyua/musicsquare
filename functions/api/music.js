@@ -310,71 +310,61 @@ async function detailGqbStyle(host, id) {
   };
 }
 
-// ===================== 4. 布谷音乐 (buguyy.top / buguyy.cc) =====================
+// ===================== 4. Audius (全球独立/欧美/电音曲库，Cloudflare 原生可达) =====================
 
-const BUGUYY_HOSTS = ['http://buguyy.top', 'https://buguyy.cc'];
+const AUDIUS_API_HOST = 'https://discoveryprovider.audius.co';
 
-async function fetchBuguyyJson(path) {
-  let lastError = null;
-  for (const host of BUGUYY_HOSTS) {
-    try {
-      const res = await fetchWithTimeout(`${host}${path}`, {
-        headers: { Referer: `${host}/`, Origin: host },
-      }, 6000);
-      if (!res.ok) {
-        lastError = new Error(`${host} HTTP ${res.status}`);
-        continue;
-      }
-      return await res.json();
-    } catch (e) {
-      lastError = e;
-    }
-  }
-  throw lastError || new Error('buguyy request failed');
+async function searchAudius(kw, limit) {
+  const url = `${AUDIUS_API_HOST}/v1/tracks/search?query=${encodeURIComponent(kw)}&app_name=musicsquare`;
+  const res = await fetchWithTimeout(url);
+  if (!res.ok) return [];
+  const json = await res.json();
+  const list = Array.isArray(json?.data) ? json.data : [];
+  return list
+    .filter((it) => it && it.id && it.is_streamable !== false)
+    .slice(0, limit)
+    .map((it, idx) => ({
+      id: String(it.id),
+      title: String(it.title || '').trim(),
+      artist: String(it.user?.name || it.user?.handle || '').trim(),
+      album: String(it.genre || '').trim(),
+      cover: normalizeHttps(it.artwork?.['480x480'] || it.artwork?.['150x150'] || it.artwork?.['1000x1000']),
+      displayIndex: idx + 1,
+    }))
+    .filter((x) => x.id && x.title);
 }
 
-async function searchBuguyy(kw, limit) {
-  const queries = [kw];
-  const firstToken = kw.trim().split(/\s+/)[0];
-  if (firstToken && firstToken !== kw.trim()) queries.push(firstToken);
+async function detailAudius(id) {
+  const metaUrl = `${AUDIUS_API_HOST}/v1/tracks/${encodeURIComponent(id)}?app_name=musicsquare`;
+  const streamUrl = `${AUDIUS_API_HOST}/v1/tracks/${encodeURIComponent(id)}/stream?app_name=musicsquare`;
+  let title = '';
+  let artist = '';
+  let cover = null;
+  let pageUrl = 'https://audius.co/';
 
-  for (const q of queries) {
-    try {
-      const json = await fetchBuguyyJson(`/api/search?keyword=${encodeURIComponent(q)}`);
-      const list = Array.isArray(json?.data) ? json.data : [];
-      if (list.length) {
-        return list.slice(0, limit).map((it, idx) => ({
-          id: String(it.id || ''),
-          title: String(it.title || '').trim(),
-          artist: String(it.singer || '').trim(),
-          album: '',
-          cover: normalizeHttps(it.picurl),
-          lrc: cleanHtmlLrc(it.about),
-          displayIndex: idx + 1,
-        })).filter((x) => x.id && x.title);
-      }
-    } catch {
-      // try next query
+  try {
+    const res = await fetchWithTimeout(metaUrl, {}, 8000);
+    if (res.ok) {
+      const json = await res.json();
+      const d = json?.data || {};
+      title = d.title || '';
+      artist = d.user?.name || d.user?.handle || '';
+      cover = normalizeHttps(d.artwork?.['480x480'] || d.artwork?.['150x150']);
+      if (d.permalink) pageUrl = `https://audius.co${d.permalink}`;
     }
+  } catch {
+    // metadata lookup optional; stream URL still works directly
   }
-  return [];
-}
 
-async function detailBuguyy(id) {
-  const json = await fetchBuguyyJson(`/api/geturl?id=${encodeURIComponent(id)}`);
-  const audioUrl = normalizeHttps(json?.url);
-  if (!audioUrl) {
-    throw new Error('buguyy audio url unavailable');
-  }
-  const lrc = cleanHtmlLrc(json?.lrc);
-  const q = inferQualityMeta(audioUrl);
   return {
-    title: json?.name || '',
-    url: audioUrl,
-    lrc,
-    quality: q.quality,
-    qualityLabel: q.qualityLabel,
-    pageUrl: 'http://buguyy.top/',
+    title,
+    artist,
+    cover,
+    url: streamUrl,
+    lrc: null,
+    quality: '320k',
+    qualityLabel: '320K',
+    pageUrl,
   };
 }
 
@@ -415,7 +405,7 @@ export async function onRequest(context) {
       if (source === 'qqmp3') data = await searchQqmp3(kw, limit);
       else if (source === 'fangpiw') data = await searchGqbStyle('https://www.fangpiw.com', kw, limit);
       else if (source === 'gequbao') data = await searchGqbStyle('https://www.gequbao.com', kw, limit);
-      else if (source === 'buguyy') data = await searchBuguyy(kw, limit);
+      else if (source === 'audius') data = await searchAudius(kw, limit);
       else return jsonResponse({ ok: false, error: 'unsupported source', data: [] }, 400);
 
       return jsonResponse({ ok: true, source, data });
@@ -427,7 +417,7 @@ export async function onRequest(context) {
       if (source === 'qqmp3') data = await detailQqmp3(id);
       else if (source === 'fangpiw') data = await detailGqbStyle('https://www.fangpiw.com', id);
       else if (source === 'gequbao') data = await detailGqbStyle('https://www.gequbao.com', id);
-      else if (source === 'buguyy') data = await detailBuguyy(id);
+      else if (source === 'audius') data = await detailAudius(id);
       else return jsonResponse({ ok: false, error: 'unsupported source' }, 400);
 
       return jsonResponse({ ok: true, source, data });
