@@ -36,9 +36,16 @@ const server = http.createServer(async (req, res) => {
     const fullUrl = new URL(req.url || '/', `http://${req.headers.host || `${HOST}:${PORT}`}`);
 
     if (fullUrl.pathname === '/api/music') {
+      let body = undefined;
+      if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        body = Buffer.concat(chunks);
+      }
       const webReq = new Request(fullUrl.toString(), {
         method: req.method,
         headers: req.headers,
+        body,
       });
       const webRes = await musicHandler({ request: webReq });
       const headers = {};

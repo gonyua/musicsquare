@@ -3,7 +3,7 @@ const UA =
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Cache-Control': 'no-store',
   'Content-Type': 'application/json; charset=utf-8',
@@ -320,7 +320,7 @@ async function fetchBuguyyJson(path) {
     try {
       const res = await fetchWithTimeout(`${host}${path}`, {
         headers: { Referer: `${host}/`, Origin: host },
-      });
+      }, 6000);
       if (!res.ok) {
         lastError = new Error(`${host} HTTP ${res.status}`);
         continue;
@@ -387,11 +387,26 @@ export async function onRequest(context) {
   }
 
   const url = new URL(request.url);
-  const source = (url.searchParams.get('source') || '').trim().toLowerCase();
-  const action = (url.searchParams.get('action') || 'search').trim().toLowerCase();
-  const kw = (url.searchParams.get('kw') || '').trim();
-  const id = (url.searchParams.get('id') || '').trim();
-  const limit = Math.max(1, Math.min(50, parseInt(url.searchParams.get('limit') || '10', 10) || 10));
+  let bodyParams = {};
+  if (request.method === 'POST') {
+    try {
+      const parsed = await request.json();
+      if (parsed && typeof parsed === 'object') bodyParams = parsed;
+    } catch {
+      bodyParams = {};
+    }
+  }
+
+  const pick = (key, fallback = '') => {
+    const val = bodyParams[key] ?? url.searchParams.get(key) ?? fallback;
+    return String(val ?? '').trim();
+  };
+
+  const source = pick('source').toLowerCase();
+  const action = pick('action', 'search').toLowerCase();
+  const kw = pick('kw');
+  const id = pick('id');
+  const limit = Math.max(1, Math.min(50, parseInt(pick('limit', '10'), 10) || 10));
 
   try {
     if (action === 'search') {

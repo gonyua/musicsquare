@@ -1458,6 +1458,11 @@
               <span data-i18n="sourceKuwo">酷我</span>
             </label>
             <label class="source-chip ripple-target">
+              <span class="source-dot joox"></span>
+              <input type="checkbox" data-source="joox" />
+              <span data-i18n="sourceJoox">JOOX</span>
+            </label>
+            <label class="source-chip ripple-target">
               <span class="source-dot qqmp3"></span>
               <input type="checkbox" data-source="qqmp3" checked />
               <span data-i18n="sourceQqmp3">米兔</span>
@@ -1476,11 +1481,6 @@
               <span class="source-dot gequbao"></span>
               <input type="checkbox" data-source="gequbao" checked />
               <span data-i18n="sourceGequbao">歌曲宝</span>
-            </label>
-            <label class="source-chip ripple-target">
-              <span class="source-dot joox"></span>
-              <input type="checkbox" data-source="joox" />
-              <span data-i18n="sourceJoox">JOOX</span>
             </label>
           </div>
 
@@ -1832,7 +1832,7 @@
         modalNewPlaylistTitle:"新建歌单",
         modalNewPlaylistDesc:"给你的歌单取一个可爱的名字吧～",
         modalImportTitle:"导入歌单",
-        modalImportDesc:"粘贴 JSON 数组后，将按网易云 / QQ / 酷我 / 米兔 / 放屁 / 布谷 / 歌曲宝 / JOOX 轮转优先搜索，并创建或补充同名自建歌单。",
+        modalImportDesc:"粘贴 JSON 数组后，将按网易云 / QQ / 酷我 / JOOX / 米兔 / 放屁 / 布谷 / 歌曲宝 轮转优先搜索，并创建或补充同名自建歌单。",
         modalImportHint:"每项至少包含 artist 和 title；同名歌单会按 artist + title 判重，每首歌从轮转到的首选源开始依次兜底搜索。",
         modalImportConfirm:"开始导入",
         modalConfirm:"确定",
@@ -1936,7 +1936,7 @@
         modalNewPlaylistTitle:"Create Playlist",
         modalNewPlaylistDesc:"Give your playlist a cute name!",
         modalImportTitle:"Import Playlist",
-        modalImportDesc:"Paste a JSON array to search in a rotating priority of Netease / QQ / Kuwo / QQMP3 / Fangpi / Buguyy / Gequbao / JOOX and create or update a playlist with the same name.",
+        modalImportDesc:"Paste a JSON array to search in a rotating priority of Netease / QQ / Kuwo / JOOX / QQMP3 / Fangpi / Buguyy / Gequbao and create or update a playlist with the same name.",
         modalImportHint:"Each item needs artist and title; duplicate checks use artist + title, and each song falls back through the rotated source order.",
         modalImportConfirm:"Import Now",
         modalConfirm:"Confirm",
@@ -1944,7 +1944,7 @@
       }
     };
 
-    const SOURCE_ORDER = ['netease','qq','kuwo','qqmp3','fangpiw','buguyy','gequbao','joox'];
+    const SOURCE_ORDER = ['netease','qq','kuwo','joox','qqmp3','fangpiw','buguyy','gequbao'];
     const PROXY_SOURCES = new Set(['qqmp3','fangpiw','buguyy','gequbao']);
     const SOURCE_I18N_KEY = {
       netease:'sourceNetease',
@@ -1973,11 +1973,11 @@
         netease:true,
         qq:true,
         kuwo:true,
+        joox:false,
         qqmp3:true,
         fangpiw:true,
         buguyy:true,
-        gequbao:true,
-        joox:false
+        gequbao:true
       };
     }
 
@@ -1999,7 +1999,7 @@
       return './api/music';
     }
 
-    async function fetchProxyApiJson(queryString){
+    async function fetchProxyApiJson(payload){
       const primary=getProxyApiBase();
       const candidates=primary===REMOTE_PROXY_API_BASE
         ? [primary]
@@ -2007,7 +2007,12 @@
       let lastError=null;
       for(const base of candidates){
         try{
-          const res=await fetch(`${base}?${queryString}`);
+          // 使用 POST 请求以彻底绕开旧版 Service Worker 的 GET 缓存（ignoreSearch: true）与浏览器缓存
+          const res=await fetch(base,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload)
+          });
           const ct=(res.headers.get('content-type')||'').toLowerCase();
           if(!res.ok || !ct.includes('json')){
             lastError=new Error(`proxy HTTP ${res.status}`);
@@ -2940,10 +2945,9 @@
 
     // 代理音源搜索：米兔(qqmp3) / 放屁(fangpiw) / 布谷(buguyy) / 歌曲宝(gequbao)
     async function searchProxySource(source, kw, limit){
-      const qs=`source=${encodeURIComponent(source)}&action=search&kw=${encodeURIComponent(kw)}&limit=${encodeURIComponent(limit)}`;
       let added=0;
       try{
-        const json=await fetchProxyApiJson(qs);
+        const json=await fetchProxyApiJson({source, action:'search', kw, limit});
         const data=json && json.ok && Array.isArray(json.data) ? json.data : [];
         if(!data.length) return 0;
 
@@ -3178,9 +3182,8 @@
     }
 
     async function fetchProxySourceCandidates(source,kw,limit){
-      const qs=`source=${encodeURIComponent(source)}&action=search&kw=${encodeURIComponent(kw)}&limit=${encodeURIComponent(limit)}`;
       try{
-        const json=await fetchProxyApiJson(qs);
+        const json=await fetchProxyApiJson({source, action:'search', kw, limit});
         const data=json && json.ok && Array.isArray(json.data) ? json.data : [];
         return data.map((it,idx)=>{
           const id=(it.id ?? '').toString().trim();
@@ -3379,7 +3382,72 @@
       track.detailsLoaded=true;
     }
 
-    // QQ 详情：vkeys tencent geturl + lyric API
+    async function resolveCrossSourceAudioForTrack(track){
+      const title=(track.title||'').trim();
+      const artist=(track.artist||'').trim();
+      const kw=[title,artist].filter(Boolean).join(' ') || track.keyword || '';
+      if(!kw) return null;
+
+      // 1. 优先用酷我（星之阁）按歌名+歌手匹配完整音频
+      try{
+        const listRes=await fetch(`https://api.xingzhige.com/API/Kuwo_BD_new/?name=${encodeURIComponent(kw)}&limit=6`);
+        const listJson=await listRes.json();
+        const items=listJson && listJson.code===0 && Array.isArray(listJson.data) ? listJson.data : [];
+        let bestIdx=-1, bestScore=-1;
+        items.forEach((it,idx)=>{
+          const sc=scoreImportedCandidate({title:it.songname||'', artist:it.name||''}, {title, artist});
+          if(sc>bestScore){ bestScore=sc; bestIdx=idx; }
+        });
+        if(bestIdx>=0 && bestScore>=70){
+          const detRes=await fetch(`https://api.xingzhige.com/API/Kuwo_BD_new/?name=${encodeURIComponent(kw)}&n=${bestIdx+1}`);
+          const detJson=await detRes.json();
+          const d=detJson && detJson.code===0 ? detJson.data : null;
+          const u=normalizeHttpsUrl(d && d.raw && d.raw.audioHttpsUrl) || normalizeHttpsUrl(d && d.src);
+          if(u){
+            return {
+              url:u,
+              cover:normalizeHttpsUrl(d && d.cover),
+              quality:'128k',
+              qualityLabel:/320/.test(String(d && d.kbps || '')) ? '320K' : '128K'
+            };
+          }
+        }
+      }catch(e){
+        console.warn('qq kuwo fallback failed', e);
+      }
+
+      // 2. 兜底走代理源（歌曲宝 / 米兔）按歌名匹配完整音频
+      for(const src of ['gequbao','qqmp3']){
+        try{
+          const searchKw=title || kw;
+          const sJson=await fetchProxyApiJson({source:src, action:'search', kw:searchKw, limit:6});
+          const items=sJson && sJson.ok && Array.isArray(sJson.data) ? sJson.data : [];
+          let bestItem=null, bestScore=-1;
+          items.forEach(it=>{
+            const sc=scoreImportedCandidate({title:it.title||'', artist:it.artist||''}, {title, artist});
+            if(sc>bestScore){ bestScore=sc; bestItem=it; }
+          });
+          if(bestItem && bestItem.id && bestScore>=70){
+            const dJson=await fetchProxyApiJson({source:src, action:'detail', id:bestItem.id});
+            if(dJson && dJson.ok && dJson.data && dJson.data.url){
+              return {
+                url:normalizeHttpsUrl(dJson.data.url),
+                cover:normalizeHttpsUrl(dJson.data.cover),
+                lrc:dJson.data.lrc || null,
+                quality:dJson.data.quality || '128k',
+                qualityLabel:dJson.data.qualityLabel || '128K'
+              };
+            }
+          }
+        }catch(e){
+          console.warn(`qq ${src} fallback failed`, e);
+        }
+      }
+
+      return null;
+    }
+
+    // QQ 详情：vkeys tencent geturl + VIP 曲目完整音频自动兜底 + lyric API
     async function fetchQQDetails(track) {
       const mid = (track.qqId || track.songMid || track.songid || '').toString().trim();
       if (!mid) return;
@@ -3387,41 +3455,79 @@
       try {
         let d = null;
         for (const qParam of ['&quality=8', '']) {
-          const url = `https://api.vkeys.cn/v2/music/tencent/geturl?mid=${encodeURIComponent(mid)}${qParam}`;
-          const res = await fetch(url);
-          const json = await res.json();
-          if (json && json.code === 200 && json.data && json.data.url) {
-            d = json.data;
-            break;
+          try {
+            const url = `https://api.vkeys.cn/v2/music/tencent/geturl?mid=${encodeURIComponent(mid)}${qParam}`;
+            const res = await fetch(url);
+            const json = await res.json();
+            if (json && json.code === 200 && json.data && json.data.url) {
+              d = json.data;
+              break;
+            }
+          } catch (e) {}
+        }
+
+        const isPreviewOnly = !!(d && /试听/.test(String(d.quality || '')));
+        let resolvedUrl = d && d.url && !isPreviewOnly ? normalizeHttpsUrl(d.url) : null;
+        let fallbackMatch = null;
+
+        // QQ VIP 曲目在 vkeys 上常返回 503 或仅 30 秒试听，这里自动匹配完整版音源
+        if (!resolvedUrl) {
+          fallbackMatch = await resolveCrossSourceAudioForTrack(track);
+          if (fallbackMatch && fallbackMatch.url) {
+            resolvedUrl = fallbackMatch.url;
           }
         }
-        if (!d || !d.url) {
-          throw new Error('qq vkeys detail unavailable');
+
+        // 若跨源也未命中，再退回 vkeys 试听链接（优先已拿到的 preview，否则尝试 choose=1）
+        if (!resolvedUrl && d && d.url) {
+          resolvedUrl = normalizeHttpsUrl(d.url);
+        }
+        if (!resolvedUrl) {
+          try {
+            const word = [track.title, track.artist].filter(Boolean).join(' ') || track.keyword || '';
+            if (word) {
+              const cr = await fetch(`https://api.vkeys.cn/v2/music/tencent?word=${encodeURIComponent(word)}&choose=1`);
+              const cj = await cr.json();
+              if (cj && cj.code === 200 && cj.data && cj.data.url) {
+                d = cj.data;
+                resolvedUrl = normalizeHttpsUrl(cj.data.url);
+              }
+            }
+          } catch (e) {}
         }
 
-        track.title = d.song || track.title;
-        track.artist = d.singer || track.artist;
-        track.album = d.album || track.album || '';
-        track.cover = normalizeHttpsUrl(d.cover) || track.cover;
-        track.pageUrl = d.link || track.pageUrl;
-        track.audioUrl = normalizeHttpsUrl(d.url) || track.audioUrl;
-        track.qqQualityText = [d.quality, d.kbps].filter(Boolean).join(' ') || track.qqQualityText;
+        if (!resolvedUrl) {
+          throw new Error('qq detail unavailable');
+        }
 
-        const qText = `${d.quality || ''} ${d.kbps || ''}`.toLowerCase();
-        if (/lossless|无损|flac|sq|hi-res|母带/.test(qText)) {
-          track.quality = 'lossless';
-          track.qualityLabel = 'LOSSLESS';
-        } else if (/320/.test(qText)) {
-          track.quality = '320k';
-          track.qualityLabel = '320K';
-        } else if (/128|192/.test(qText)) {
-          const m = qText.match(/(128|192)/);
-          track.quality = m[1] + 'k';
-          track.qualityLabel = m[1] + 'K';
-        } else if (track.audioUrl) {
-          const q = inferQualityFromUrl(track.audioUrl);
-          track.quality = q.tag;
-          track.qualityLabel = q.label;
+        track.title = (d && d.song) || track.title;
+        track.artist = (d && d.singer) || track.artist;
+        track.album = (d && d.album) || track.album || '';
+        track.cover = normalizeHttpsUrl(d && d.cover) || (fallbackMatch && fallbackMatch.cover) || track.cover;
+        track.pageUrl = (d && d.link) || track.pageUrl;
+        track.audioUrl = resolvedUrl;
+
+        if (fallbackMatch && fallbackMatch.url === resolvedUrl) {
+          track.quality = fallbackMatch.quality;
+          track.qualityLabel = fallbackMatch.qualityLabel;
+          if (!track.lrc && fallbackMatch.lrc) track.lrc = fallbackMatch.lrc;
+        } else {
+          const qText = `${(d && d.quality) || ''} ${(d && d.kbps) || ''}`.toLowerCase();
+          if (/lossless|无损|flac|sq|hi-res|母带/.test(qText)) {
+            track.quality = 'lossless';
+            track.qualityLabel = 'LOSSLESS';
+          } else if (/320/.test(qText)) {
+            track.quality = '320k';
+            track.qualityLabel = '320K';
+          } else if (/128|192/.test(qText)) {
+            const m = qText.match(/(128|192)/);
+            track.quality = m[1] + 'k';
+            track.qualityLabel = m[1] + 'K';
+          } else if (track.audioUrl) {
+            const q = inferQualityFromUrl(track.audioUrl);
+            track.quality = q.tag;
+            track.qualityLabel = q.label;
+          }
         }
 
         if (!track.lrc) {
@@ -3494,8 +3600,7 @@
     }
 
     async function fetchProxySourceDetails(track){
-      const qs=`source=${encodeURIComponent(track.source)}&action=detail&id=${encodeURIComponent(track.songid)}`;
-      const j=await fetchProxyApiJson(qs);
+      const j=await fetchProxyApiJson({source:track.source, action:'detail', id:track.songid});
       if(!j || !j.ok || !j.data || !j.data.url) throw new Error(`${track.source} detail failed`);
 
       const d=j.data;
