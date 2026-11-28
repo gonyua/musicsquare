@@ -70,7 +70,12 @@ async function fetchWithTimeout(url, opts = {}, timeoutMs = 12000) {
   try {
     return await fetch(url, {
       ...opts,
-      headers: { 'User-Agent': UA, ...(opts.headers || {}) },
+      headers: {
+        'User-Agent': UA,
+        Accept: 'application/json, text/html, */*;q=0.8',
+        'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        ...(opts.headers || {}),
+      },
       redirect: opts.redirect || 'follow',
       signal: controller.signal,
     });
@@ -307,16 +312,19 @@ async function detailGqbStyle(host, id) {
 
 // ===================== 4. 布谷音乐 (buguyy.top / buguyy.cc) =====================
 
-const BUGUYY_HOSTS = ['https://buguyy.cc', 'http://buguyy.top'];
+const BUGUYY_HOSTS = ['http://buguyy.top', 'https://buguyy.cc'];
 
 async function fetchBuguyyJson(path) {
   let lastError = null;
   for (const host of BUGUYY_HOSTS) {
     try {
       const res = await fetchWithTimeout(`${host}${path}`, {
-        headers: { Referer: `${host}/` },
+        headers: { Referer: `${host}/`, Origin: host },
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        lastError = new Error(`${host} HTTP ${res.status}`);
+        continue;
+      }
       return await res.json();
     } catch (e) {
       lastError = e;

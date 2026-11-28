@@ -2742,9 +2742,11 @@
 
     // ===================== 各平台搜索 =====================
 
-    // 网易云搜索：qijieya meting search
+    // 网易云搜索：qijieya meting search（空结果或异常时自动回退 vkeys）
     async function searchNetease(kw, page, num){
-      const requestLimit=Math.max(1,page||1)*Math.max(1,num||10);
+      const p=Math.max(1,page||1);
+      const n=Math.max(1,num||10);
+      const requestLimit=p*n;
       const url=`https://api.qijieya.cn/meting/?type=search&id=${encodeURIComponent(kw)}&limit=${encodeURIComponent(requestLimit)}&server=netease`;
       let added=0;
 
@@ -2761,39 +2763,74 @@
       try{
         const res=await fetch(url);
         const json=await res.json();
-        if(!Array.isArray(json))return 0;
+        if(Array.isArray(json) && json.length){
+          json.forEach((it, idx)=>{
+            const songId = pickQueryParam(it.url, 'id') || `${kw}-${idx+1}`;
+            const uid=`netease-${songId}`;
+            if(state.trackMap.has(uid))return;
 
-        json.forEach((it, idx)=>{
-          const songId = pickQueryParam(it.url, 'id') || `${kw}-${idx+1}`;
-          const uid=`netease-${songId}`;
-          if(state.trackMap.has(uid))return;
+            const track={
+              uid,
+              source:'netease',
+              displayIndex:idx+1,
+              keyword:kw,
 
-          const track={
-            uid,
-            source:'netease',
-            displayIndex:idx+1,
-            keyword:kw,
+              songid:songId,
+              title:it.name||'',
+              artist:it.artist||'',
+              album:'',
 
-            songid:songId,
-            title:it.name||'',
-            artist:it.artist||'',
-            album:'',
+              cover:normalizeHttpsUrl(it.pic),
+              audioUrl:normalizeHttpsUrl(it.url),
+              lrc:null,
+              lrcUrl:normalizeHttpsUrl(it.lrc),
 
-            cover:it.pic||null,
-            audioUrl:it.url||null,
-            lrc:null,
-            lrcUrl:it.lrc||null,
-
-            detailsLoaded:false,
-            quality:null,
-            qualityLabel:null
-          };
-          state.trackMap.set(uid,track);
-          state.searchResults.push(track);
-          added++;
-        });
-
+              detailsLoaded:false,
+              quality:null,
+              qualityLabel:null
+            };
+            state.trackMap.set(uid,track);
+            state.searchResults.push(track);
+            added++;
+          });
+        }
       }catch(e){console.error('netease(qijieya meting)',e);}
+
+      if(added===0){
+        try{
+          const fbUrl=`https://api.vkeys.cn/v2/music/netease?word=${encodeURIComponent(kw)}&page=${encodeURIComponent(p)}&num=${encodeURIComponent(n)}`;
+          const res=await fetch(fbUrl);
+          const json=await res.json();
+          const data=json && json.code===200 && Array.isArray(json.data) ? json.data : [];
+          data.forEach((it, idx)=>{
+            const songId=(it.id ?? '').toString().trim();
+            if(!songId) return;
+            const uid=`netease-${songId}`;
+            if(state.trackMap.has(uid)) return;
+
+            const track={
+              uid,
+              source:'netease',
+              displayIndex:(p-1)*n + (idx+1),
+              keyword:kw,
+              songid:songId,
+              title:it.song||'',
+              artist:it.singer||'',
+              album:it.album||'',
+              cover:normalizeHttpsUrl(it.cover),
+              audioUrl:null,
+              lrc:null,
+              lrcUrl:null,
+              detailsLoaded:false,
+              quality:null,
+              qualityLabel:null
+            };
+            state.trackMap.set(uid,track);
+            state.searchResults.push(track);
+            added++;
+          });
+        }catch(e){console.error('netease(vkeys fallback)',e);}
+      }
       return added;
     }
 
@@ -3324,6 +3361,18 @@
           }
         }catch(e){
           console.warn('netease(qijieya meting) lyric fetch failed', e);
+        }
+      }
+
+      if(!track.lrc && track.songid){
+        try{
+          const lr=await fetch(`https://api.vkeys.cn/v2/music/netease/lyric?id=${encodeURIComponent(track.songid)}`);
+          const lj=await lr.json();
+          if(lj && lj.code===200 && lj.data && lj.data.lrc){
+            track.lrc=lj.data.lrc;
+          }
+        }catch(e){
+          console.warn('netease(vkeys) lyric fallback failed', e);
         }
       }
 
