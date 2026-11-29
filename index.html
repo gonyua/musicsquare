@@ -178,6 +178,74 @@
         justify-content: space-between;
       }
     }
+    /* iPhone / 移动端独立 PWA（无底部浏览器导航栏）：解除 fixed+100% 视口截断，内容铺满整屏 */
+    @media (max-width:900px) and (display-mode: standalone) {
+      html, body {
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100lvh !important;
+        height: var(--standalone-height, 100lvh) !important;
+        min-height: 100vh !important;
+        min-height: 100lvh !important;
+        overflow: hidden !important;
+      }
+      .app {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        gap: 6px !important;
+        padding:
+          max(6px, var(--safe-top))
+          8px
+          max(4px, calc(var(--safe-bottom) * 0.45))
+          8px !important;
+      }
+      .playlist-main {
+        padding-bottom: 6px;
+      }
+      footer {
+        padding: 1px 4px 0 !important;
+        line-height: 1.25;
+      }
+    }
+    @media (max-width:900px) {
+      html.is-standalone,
+      html.is-standalone body {
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100lvh !important;
+        height: var(--standalone-height, 100lvh) !important;
+        min-height: 100vh !important;
+        min-height: 100lvh !important;
+        overflow: hidden !important;
+      }
+      html.is-standalone .app {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        gap: 6px !important;
+        padding:
+          max(6px, var(--safe-top))
+          8px
+          max(4px, calc(var(--safe-bottom) * 0.45))
+          8px !important;
+      }
+      html.is-standalone .playlist-main {
+        padding-bottom: 6px;
+      }
+      html.is-standalone footer {
+        padding: 1px 4px 0 !important;
+        line-height: 1.25;
+      }
+    }
 
     .ripple-target,
     .btn,
@@ -2286,7 +2354,37 @@
       dom.networkChip.classList.toggle('chip-offline', !online);
     }
 
+    function updateStandaloneViewportHeight(){
+      const standalone = isStandaloneMode();
+      document.documentElement.classList.toggle('is-standalone', standalone);
+      if(!standalone){
+        document.documentElement.style.removeProperty('--standalone-height');
+        return;
+      }
+      let h = Math.max(
+        window.innerHeight || 0,
+        document.documentElement.clientHeight || 0
+      );
+      if(isIOSDevice() && window.screen){
+        const sw = window.screen.width || 0;
+        const sh = window.screen.height || 0;
+        const iw = window.innerWidth || 0;
+        // iOS 独立 PWA 下 WebKit 常把 innerHeight 截断在旧工具栏高度，满宽时直接对齐物理逻辑屏高
+        if(sw && sh){
+          if(Math.abs(iw - sw) <= 2){
+            h = Math.max(h, sh);
+          }else if(Math.abs(iw - sh) <= 2){
+            h = Math.max(h, sw);
+          }
+        }
+      }
+      if(h > 0){
+        document.documentElement.style.setProperty('--standalone-height', `${h}px`);
+      }
+    }
+
     function updatePWAUI(){
+      updateStandaloneViewportHeight();
       if(dom.appModeChip){
         dom.appModeChip.hidden = !isStandaloneMode();
         dom.appModeChip.textContent = t('appInstalled');
@@ -2385,6 +2483,16 @@
         const onModeChange = ()=>updatePWAUI();
         if(typeof mediaQuery.addEventListener==='function') mediaQuery.addEventListener('change', onModeChange);
         else if(typeof mediaQuery.addListener==='function') mediaQuery.addListener(onModeChange);
+      }
+
+      window.addEventListener('resize', updateStandaloneViewportHeight);
+      window.addEventListener('orientationchange', ()=>{
+        updateStandaloneViewportHeight();
+        setTimeout(updateStandaloneViewportHeight, 250);
+      });
+      window.addEventListener('pageshow', updateStandaloneViewportHeight);
+      if(window.visualViewport && typeof window.visualViewport.addEventListener==='function'){
+        window.visualViewport.addEventListener('resize', updateStandaloneViewportHeight);
       }
 
       registerServiceWorker();
