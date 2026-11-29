@@ -2620,11 +2620,11 @@
       const activeLyric=getActiveLockscreenLyricText();
       const baseTitle=track.title||t('playerTitle');
       const baseArtist=track.artist||'';
-      // 锁屏与 CarPlay 显示歌词时：主标题展示「歌名 — 歌手」，副标题逐句展示当前歌词，album 置空避免被系统拼接截断歌词
-      const title = activeLyric
-        ? (baseArtist ? `${baseTitle} — ${baseArtist}` : baseTitle)
-        : baseTitle;
-      const artist = activeLyric || baseArtist;
+      const trackSubtitle=baseArtist ? `${baseTitle} — ${baseArtist}` : baseTitle;
+      // 锁屏与 CarPlay 统一布局：第一行（title）逐句显示当前歌词，第二行（artist）显示「歌名 — 歌手」
+      // 既兼顾 iPhone 锁屏，又适配 CarPlay / 仪表盘 / 蓝牙车机优先展示和刷新 title 的机制
+      const title = activeLyric || baseTitle;
+      const artist = activeLyric ? trackSubtitle : baseArtist;
       const album = activeLyric ? '' : (track.album||'');
       const artwork = buildMediaArtwork(track);
       const artSrc = (artwork && artwork[0] && artwork[0].src) || '';
@@ -4548,7 +4548,17 @@
           return time>=l.time-0.05 && time<nxt.time-0.05;
         });
       }
-      if(idx<0)return;
+      if(idx<0){
+        if(state.currentLyricIndex!==-1){
+          state.currentLyricIndex=-1;
+          updateMediaSessionMetadata();
+          scheduleNextLockscreenLyricSync();
+          if(!document.hidden){
+            dom.lyricsInner.querySelectorAll('.lyrics-line.active').forEach(el=>el.classList.remove('active'));
+          }
+        }
+        return;
+      }
       const changed = idx!==state.currentLyricIndex;
       if(!changed && !forceScroll) return;
       state.currentLyricIndex=idx;
