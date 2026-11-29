@@ -1208,6 +1208,12 @@
       color:#fff5f7;
       box-shadow:0 0 12px rgba(255,92,122,0.95);
     }
+    .btn-locklrc-active {
+      background:radial-gradient(circle at 30% 0, rgba(255,255,255,0.25), var(--accent));
+      color:#231b08;
+      font-weight:700;
+      box-shadow:0 0 12px rgba(245,200,76,0.85);
+    }
 
     footer {
       font-size:10px;
@@ -1626,6 +1632,7 @@
               </div>
               <div class="player-actions">
                 <div class="player-btn-row">
+                  <button id="lockscreen-lyrics-btn" class="btn btn-secondary btn-icon ripple-target" title="锁屏 / CarPlay 歌词">词</button>
                   <button id="fav-btn" class="btn btn-secondary btn-icon ripple-target" title="收藏 (F)">❤</button>
                   <button id="download-btn" class="btn btn-secondary btn-icon ripple-target" title="下载">⬇</button>
                 </div>
@@ -1879,6 +1886,9 @@
         toastSearchError:"搜索时发生了一点小错误，请稍后再试。",
         toastPlayError:"播放失败，请稍后再试。",
         toastLyricStyleSwitched:"已切换歌词炫酷效果。",
+        lockscreenLyricsTitle:"锁屏 / CarPlay 歌词",
+        toastLockscreenLyricsOn:"已开启锁屏 / CarPlay 歌词",
+        toastLockscreenLyricsOff:"已关闭锁屏 / CarPlay 歌词",
         toastDownloadNotReady:"当前歌曲还未加载完成，稍后再试。",
         toastPlaylistCreated:"歌单创建成功。",
         toastPlaylistDeleted:"歌单已删除。",
@@ -1986,6 +1996,9 @@
         toastSearchError:"An error occurred while searching.",
         toastPlayError:"Playback failed. Please try again.",
         toastLyricStyleSwitched:"Lyrics FX toggled.",
+        lockscreenLyricsTitle:"Lock Screen / CarPlay Lyrics",
+        toastLockscreenLyricsOn:"Lock Screen / CarPlay lyrics enabled.",
+        toastLockscreenLyricsOff:"Lock Screen / CarPlay lyrics disabled.",
         toastDownloadNotReady:"Song not fully loaded yet. Try again later.",
         toastPlaylistCreated:"Playlist created.",
         toastPlaylistDeleted:"Playlist deleted.",
@@ -2163,6 +2176,7 @@
       searchInProgress:false,
       noMoreResults:false,
       lyricsAlt:false,
+      lockscreenLyricsEnabled:true,
       muted:false,
       deferredInstallPrompt:null,
       importInProgress:false
@@ -2174,11 +2188,15 @@
     let audioLevel = 0;
     let nextTrackPrepareToken = 0;
     let nextAudioWarmup = null;
+    let lastMediaSessionMetaKey = '';
+    let lastPositionStateSyncAt = 0;
+    let lockscreenLyricSyncTimer = null;
     const STORAGE_KEYS = {
       language:'pikachu-music-lang',
       enabledSources:'pikachu-music-enabled-sources',
       favorites:'pikachu-music-favorites',
-      playlists:'pikachu-music-playlists'
+      playlists:'pikachu-music-playlists',
+      lockscreenLyrics:'pikachu-music-lockscreen-lyrics'
     };
 
     function $(id){return document.getElementById(id);}
@@ -2312,7 +2330,36 @@
       });
     }
 
+    function saveLockscreenLyricsSetting(){
+      saveStoredJSON(STORAGE_KEYS.lockscreenLyrics, !!state.lockscreenLyricsEnabled);
+    }
+
+    function updateLockscreenLyricsButton(){
+      if(!dom.lockscreenLyricsBtn) return;
+      dom.lockscreenLyricsBtn.classList.toggle('btn-locklrc-active', !!state.lockscreenLyricsEnabled);
+      dom.lockscreenLyricsBtn.title = t('lockscreenLyricsTitle');
+      dom.lockscreenLyricsBtn.setAttribute('aria-pressed', state.lockscreenLyricsEnabled ? 'true' : 'false');
+    }
+
+    function toggleLockscreenLyrics(){
+      state.lockscreenLyricsEnabled = !state.lockscreenLyricsEnabled;
+      saveLockscreenLyricsSetting();
+      updateLockscreenLyricsButton();
+      updateMediaSessionMetadata(true);
+      if(state.lockscreenLyricsEnabled && state.isPlaying){
+        scheduleNextLockscreenLyricSync();
+      }else{
+        clearLockscreenLyricSyncTimer();
+      }
+      showToast(t(state.lockscreenLyricsEnabled ? 'toastLockscreenLyricsOn' : 'toastLockscreenLyricsOff'));
+    }
+
     function loadPersistedState(){
+      const storedLockLrc=loadStoredJSON(STORAGE_KEYS.lockscreenLyrics,null);
+      if(typeof storedLockLrc==='boolean'){
+        state.lockscreenLyricsEnabled=storedLockLrc;
+      }
+
       state.enabledSources=normalizeEnabledSources(
         loadStoredJSON(STORAGE_KEYS.enabledSources,null)
       );
@@ -2517,18 +2564,80 @@
       return getDefaultMediaArtwork();
     }
 
-    function updateMediaSessionMetadata(){
+    function getActiveLockscreenLyricText(){
+      if(!state.lockscreenLyricsEnabled) return '';
+      const lines=state.lyricLines;
+      if(!Array.isArray(lines) || !lines.length) return '';
+      let idx=state.currentLyricIndex;
+      if(idx<0 && dom.audio && Number.isFinite(dom.audio.currentTime)){
+        const cur=dom.audio.currentTime;
+        idx=lines.findIndex((l,i)=>{
+          const nxt=lines[i+1];
+          if(!nxt) return cur>=l.time-0.05;
+          return cur>=l.time-0.05 && cur<nxt.time-0.05;
+        });
+      }
+      if(idx<0 || idx>=lines.length) return '';
+      return (lines[idx] && lines[idx].text ? lines[idx].text : '').trim();
+    }
+
+    function clearLockscreenLyricSyncTimer(){
+      if(lockscreenLyricSyncTimer){
+        clearTimeout(lockscreenLyricSyncTimer);
+        lockscreenLyricSyncTimer=null;
+      }
+    }
+
+    function scheduleNextLockscreenLyricSync(){
+      clearLockscreenLyricSyncTimer();
+      if(!state.lockscreenLyricsEnabled || !state.isPlaying || !dom.audio) return;
+      const lines=state.lyricLines;
+      if(!Array.isArray(lines) || !lines.length) return;
+      const cur=dom.audio.currentTime||0;
+      const rate=dom.audio.playbackRate||1;
+      const nextIdx=lines.findIndex(l=>l.time > cur + 0.03);
+      if(nextIdx<0) return;
+      const delayMs=Math.max(80, Math.min(15000, Math.round(((lines[nextIdx].time - cur) / rate) * 1000) + 40));
+      lockscreenLyricSyncTimer=setTimeout(()=>{
+        lockscreenLyricSyncTimer=null;
+        if(!dom.audio || dom.audio.paused) return;
+        updateLyricsHighlight(dom.audio.currentTime||0);
+        scheduleNextLockscreenLyricSync();
+      }, delayMs);
+    }
+
+    function updateMediaSessionMetadata(force){
       if(!hasMediaSessionSupport() || typeof MediaMetadata==='undefined') return;
       const track=state.currentTrack;
       if(!track){
-        navigator.mediaSession.metadata=null;
+        if(lastMediaSessionMetaKey!==''){
+          lastMediaSessionMetaKey='';
+          navigator.mediaSession.metadata=null;
+        }
         return;
       }
+
+      const activeLyric=getActiveLockscreenLyricText();
+      const baseTitle=track.title||t('playerTitle');
+      const baseArtist=track.artist||'';
+      // 锁屏与 CarPlay 显示歌词时：主标题展示「歌名 — 歌手」，副标题逐句展示当前歌词，album 置空避免被系统拼接截断歌词
+      const title = activeLyric
+        ? (baseArtist ? `${baseTitle} — ${baseArtist}` : baseTitle)
+        : baseTitle;
+      const artist = activeLyric || baseArtist;
+      const album = activeLyric ? '' : (track.album||'');
+      const artwork = buildMediaArtwork(track);
+      const artSrc = (artwork && artwork[0] && artwork[0].src) || '';
+      const metaKey = `${track.uid||''}|${title}|${artist}|${album}|${artSrc}`;
+
+      if(!force && metaKey===lastMediaSessionMetaKey) return;
+      lastMediaSessionMetaKey=metaKey;
+
       navigator.mediaSession.metadata=new MediaMetadata({
-        title:track.title||t('playerTitle'),
-        artist:track.artist||'',
-        album:track.album||'',
-        artwork:buildMediaArtwork(track)
+        title,
+        artist,
+        album,
+        artwork
       });
     }
 
@@ -2537,8 +2646,11 @@
       navigator.mediaSession.playbackState=state.currentTrack?(state.isPlaying?'playing':'paused'):'none';
     }
 
-    function updateMediaSessionPositionState(){
+    function updateMediaSessionPositionState(force){
       if(!hasMediaSessionSupport() || typeof navigator.mediaSession.setPositionState!=='function') return;
+      const now=Date.now();
+      if(!force && now - lastPositionStateSyncAt < 900) return;
+      lastPositionStateSyncAt=now;
       const duration=dom.audio && isFinite(dom.audio.duration) ? dom.audio.duration : 0;
       try{
         if(duration > 0){
@@ -2570,6 +2682,17 @@
       });
       setMediaSessionHandler('previoustrack',()=>playNext('prev'));
       setMediaSessionHandler('nexttrack',()=>playNext('next'));
+      // 支持在 iPhone 锁屏与 CarPlay 上拖动进度条并即时刷新对应歌词
+      setMediaSessionHandler('seekto',details=>{
+        if(!dom.audio || !details || typeof details.seekTime!=='number') return;
+        const dur=isFinite(dom.audio.duration) ? dom.audio.duration : 0;
+        const target=dur>0 ? Math.max(0, Math.min(dur, details.seekTime)) : Math.max(0, details.seekTime);
+        dom.audio.currentTime=target;
+        updateLyricsHighlight(target);
+        updateMediaSessionMetadata(true);
+        updateMediaSessionPositionState(true);
+        scheduleNextLockscreenLyricSync();
+      });
       // iOS Safari 会在某些情况下优先显示 10 秒快进/快退，这里显式清空对应动作。
       setMediaSessionHandler('seekbackward',null);
       setMediaSessionHandler('seekforward',null);
@@ -2635,6 +2758,7 @@
       updatePlaylistInfoLabel();
       updateNetworkStatus();
       updatePWAUI();
+      updateLockscreenLyricsButton();
     }
 
     // ========== 旧的质量映射函数，暂时保留（不再使用 API 的 quality 字段） ==========
@@ -4356,17 +4480,28 @@
 
     function parseLRC(txt){
       if(!txt)return[];
-      const lines=txt.split(/\r?\n/);
-      const reg=/\[(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?\]/;
+      const lines=String(txt).split(/\r?\n/);
+      const timeTagRe=/\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+      const metaOnlyRe=/^\[(?:ti|ar|al|by|offset|id|hash|sign|qq|total):/i;
       const out=[];
-      for(const line of lines){
-        const m=reg.exec(line); if(!m)continue;
-        const min=parseInt(m[1],10)||0;
-        const sec=parseInt(m[2],10)||0;
-        const ms=m[3]?parseInt(m[3].padEnd(3,'0'),10):0;
-        const time=min*60+sec+ms/1000;
-        const text=line.replace(reg,'').trim();
-        if(text)out.push({time,text});
+      for(const rawLine of lines){
+        const line=rawLine.trim();
+        if(!line || metaOnlyRe.test(line)) continue;
+        const times=[];
+        timeTagRe.lastIndex=0;
+        let m;
+        while((m=timeTagRe.exec(line))!==null){
+          const min=parseInt(m[1],10)||0;
+          const sec=parseInt(m[2],10)||0;
+          const ms=m[3]?parseInt(m[3].padEnd(3,'0').slice(0,3),10):0;
+          times.push(min*60+sec+ms/1000);
+        }
+        if(!times.length) continue;
+        const text=line.replace(timeTagRe,'').replace(/<\d{1,2}:\d{1,2}(?:[.:]\d{1,3})?>/g,'').trim();
+        if(!text) continue;
+        for(const time of times){
+          out.push({time,text});
+        }
       }
       out.sort((a,b)=>a.time-b.time);
       return out;
@@ -4376,6 +4511,7 @@
       const wrap=dom.lyricsInner;
       wrap.innerHTML='';
       state.currentLyricIndex=-1;
+      clearLockscreenLyricSyncTimer();
       const track=state.currentTrack;
       const titleLine=document.createElement('div');
       titleLine.className='lyrics-title-line';
@@ -4402,7 +4538,7 @@
       });
     }
 
-    function updateLyricsHighlight(time){
+    function updateLyricsHighlight(time, forceScroll){
       const lines=state.lyricLines; if(!lines.length)return;
       let idx=state.currentLyricIndex;
       if(idx<0||idx>=lines.length||time<lines[idx].time|| (idx+1<lines.length && time>=lines[idx+1].time)){
@@ -4412,8 +4548,20 @@
           return time>=l.time-0.05 && time<nxt.time-0.05;
         });
       }
-      if(idx<0||idx===state.currentLyricIndex)return;
+      if(idx<0)return;
+      const changed = idx!==state.currentLyricIndex;
+      if(!changed && !forceScroll) return;
       state.currentLyricIndex=idx;
+
+      // 无论前后台、锁屏还是 CarPlay，切句时立即同步 MediaSession 歌词
+      if(changed){
+        updateMediaSessionMetadata();
+        scheduleNextLockscreenLyricSync();
+      }
+
+      // 页面在后台/锁屏时跳过 DOM 滚动重排，省电并避免 iOS WebKit 后台节流
+      if(document.hidden && !forceScroll) return;
+
       const wrap=dom.lyricsInner;
       wrap.querySelectorAll('.lyrics-line.active').forEach(el=>el.classList.remove('active'));
       const act=wrap.querySelector(`.lyrics-line[data-index="${idx}"]`);
@@ -4485,12 +4633,13 @@
       };
 
       dom.playerStatus.textContent=t('playerStatusLoading');
+      lastMediaSessionMetaKey='';
+      clearLockscreenLyricSyncTimer();
       applyUI();
-      updateMediaSessionMetadata();
-      updateMediaSessionPositionState();
-
       state.lyricLines = track.lrc ? parseLRC(track.lrc) : [];
       renderLyrics();
+      updateMediaSessionMetadata(true);
+      updateMediaSessionPositionState(true);
       updateMainFavButton();
 
       try{
@@ -4498,15 +4647,18 @@
           await ensureTrackDetails(track);
         }
         applyUI();
-        updateMediaSessionMetadata();
         state.lyricLines = track.lrc ? parseLRC(track.lrc) : [];
         renderLyrics();
+        updateMediaSessionMetadata(true);
         if(!track.audioUrl){showToast(t('toastPlayError'));dom.playerStatus.textContent=t('playerStatusIdle');return;}
         dom.audio.src=track.audioUrl;
         await dom.audio.play();
         state.isPlaying=true;
         updateMainPlayButtonIcon(true);
         dom.playerStatus.textContent=t('playerStatusPlaying');
+        updateLyricsHighlight(dom.audio.currentTime||0);
+        updateMediaSessionMetadata(true);
+        scheduleNextLockscreenLyricSync();
         prepareUpcomingTrack();
       }catch(e){
         console.error(e);
@@ -5154,6 +5306,7 @@
       dom.playBtn=$('play-btn');
       dom.prevBtn=$('prev-btn');
       dom.nextBtn=$('next-btn');
+      dom.lockscreenLyricsBtn=$('lockscreen-lyrics-btn');
       dom.favBtn=$('fav-btn');
       dom.downloadBtn=$('download-btn');
       dom.audio=$('audio');
@@ -5270,6 +5423,7 @@
       dom.playBtn.addEventListener('click',togglePlayPause);
       dom.prevBtn.addEventListener('click',()=>playNext('prev'));
       dom.nextBtn.addEventListener('click',()=>playNext('next'));
+      dom.lockscreenLyricsBtn.addEventListener('click',toggleLockscreenLyrics);
       dom.favBtn.addEventListener('click',toggleFavoriteCurrent);
       dom.downloadBtn.addEventListener('click',handleDownloadCurrent);
 
@@ -5279,16 +5433,18 @@
 
       dom.audio.addEventListener('timeupdate',()=>{
         const cur=dom.audio.currentTime||0, dur=dom.audio.duration||0;
-        dom.currentTime.textContent=formatTime(cur);
-        dom.totalTime.textContent=formatTime(dur||0);
-        if(dur>0){
-          const r=cur/dur;
-          dom.progressBar.style.transform='scaleX('+r+')';
-          const w=dom.progressWrapper.clientWidth;
-          dom.progressHandle.style.left=(w*r)+'px';
+        if(!document.hidden){
+          dom.currentTime.textContent=formatTime(cur);
+          dom.totalTime.textContent=formatTime(dur||0);
+          if(dur>0){
+            const r=cur/dur;
+            dom.progressBar.style.transform='scaleX('+r+')';
+            const w=dom.progressWrapper.clientWidth;
+            dom.progressHandle.style.left=(w*r)+'px';
+          }
+          const intensity = Math.abs(Math.sin(cur * 2.3));
+          audioLevel = 0.3 + 0.7 * intensity * (dom.audio.volume || 1);
         }
-        const intensity = Math.abs(Math.sin(cur * 2.3));
-        audioLevel = 0.3 + 0.7 * intensity * (dom.audio.volume || 1);
         updateLyricsHighlight(cur);
         updateMediaSessionPositionState();
       });
@@ -5297,27 +5453,52 @@
         updateMainPlayButtonIcon(true);
         dom.playerStatus.textContent=t('playerStatusPlaying');
         updateMediaSessionPlaybackState();
+        updateLyricsHighlight(dom.audio.currentTime||0);
+        updateMediaSessionMetadata(true);
+        updateMediaSessionPositionState(true);
+        scheduleNextLockscreenLyricSync();
       });
       dom.audio.addEventListener('playing',()=>{
-        // iOS 上在真正开始播放后再注册一次，锁屏更容易出现上一首/下一首。
+        // iOS 上在真正开始播放后再注册一次，锁屏/CarPlay 更容易稳定显示控制按钮与歌词。
         bindMediaSessionActions();
-        updateMediaSessionMetadata();
+        updateLyricsHighlight(dom.audio.currentTime||0);
+        updateMediaSessionMetadata(true);
         updateMediaSessionPlaybackState();
-        updateMediaSessionPositionState();
+        updateMediaSessionPositionState(true);
+        scheduleNextLockscreenLyricSync();
+      });
+      dom.audio.addEventListener('seeked',()=>{
+        updateLyricsHighlight(dom.audio.currentTime||0);
+        updateMediaSessionMetadata(true);
+        updateMediaSessionPositionState(true);
+        scheduleNextLockscreenLyricSync();
       });
       dom.audio.addEventListener('pause',()=>{
         state.isPlaying=false;
+        clearLockscreenLyricSyncTimer();
         updateMainPlayButtonIcon(false);
         dom.playerStatus.textContent=t('playerStatusPaused');
         audioLevel = 0;
         updateMediaSessionPlaybackState();
+        updateMediaSessionPositionState(true);
       });
       dom.audio.addEventListener('ended',()=>{
+        clearLockscreenLyricSyncTimer();
         audioLevel = 0;
         playNext('next');
       });
       dom.audio.addEventListener('loadedmetadata',()=>{
-        updateMediaSessionPositionState();
+        updateMediaSessionPositionState(true);
+      });
+      document.addEventListener('visibilitychange',()=>{
+        if(!document.hidden && dom.audio && state.currentTrack){
+          const cur=dom.audio.currentTime||0;
+          updateLyricsHighlight(cur, true);
+          updateMediaSessionMetadata();
+          updateMediaSessionPositionState(true);
+        }else if(document.hidden && state.isPlaying){
+          scheduleNextLockscreenLyricSync();
+        }
       });
 
       dom.progressWrapper.addEventListener('click',e=>{
@@ -5325,7 +5506,10 @@
         const r=(e.clientX-rect.left)/rect.width;
         const dur=dom.audio.duration||0;
         dom.audio.currentTime=Math.max(0,Math.min(dur,dur*r));
-        updateMediaSessionPositionState();
+        updateLyricsHighlight(dom.audio.currentTime||0);
+        updateMediaSessionMetadata(true);
+        updateMediaSessionPositionState(true);
+        scheduleNextLockscreenLyricSync();
       });
 
       document.querySelectorAll('.playlist-tab').forEach(tab=>{
