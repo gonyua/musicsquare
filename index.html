@@ -1001,29 +1001,50 @@
 
     .playlist-tabs {
       display:inline-flex;
+      align-items:center;
       border-radius:999px;
       border:1px solid rgba(255,255,255,0.2);
       padding:2px;
       background:rgba(0,0,0,0.35);
       font-size:11px;
+      max-width:100%;
+      overflow-x:auto;
+      scrollbar-width:none;
+    }
+    .playlist-tabs::-webkit-scrollbar {
+      display:none;
     }
     .playlist-tab {
-      padding:3px 10px;
+      padding:3px 7px;
       border-radius:999px;
       cursor:pointer;
       color:var(--text-sub);
+      white-space:nowrap;
+      flex-shrink:0;
     }
     .playlist-tab.active {
-      background:radial-gradient(circle at 30% 0, rgba(255,255,255,0.15), rgba(104,174,255,0.9));
+      background:linear-gradient(135deg, #9ad0ff 0%, #5ea8ff 100%);
+      background-color:#5ea8ff;
       color:#02040a;
       font-weight:600;
-      box-shadow:0 0 8px rgba(104,174,255,0.7);
+      box-shadow:0 0 8px rgba(104,174,255,0.65);
+    }
+    .playlist-title-trigger {
+      cursor:pointer;
+      user-select:none;
+      white-space:nowrap;
+      flex-shrink:0;
+      transition:opacity 0.15s ease;
+    }
+    .playlist-title-trigger:active {
+      opacity:0.75;
     }
     .playlist-header-actions {
       display:flex;
       align-items:center;
-      gap:8px;
+      gap:6px;
       min-width:0;
+      flex-shrink:1;
     }
     .btn-small {
       padding:4px 10px;
@@ -1937,32 +1958,19 @@
       padding: 0;
     }
 
-    /* ===== 5 Tab 独立行 + 推荐/历史工具条 ===== */
-    .playlist-tabs-wrap {
-      display: flex;
+    /* ===== 推荐/历史单行工具条 ===== */
+    .recommend-inline-tools {
+      display: none;
       align-items: center;
-      margin-bottom: 6px;
-      flex-shrink: 0;
+      gap: 4px;
+      flex: 1 1 auto;
+      min-width: 0;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .playlist-tabs-wrap::-webkit-scrollbar {
+    .recommend-inline-tools::-webkit-scrollbar {
       display: none;
     }
-    .playlist-tabs-wrap .playlist-tabs {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      gap: 2px;
-      flex-wrap: nowrap;
-    }
-    .playlist-tabs-wrap .playlist-tab {
-      flex: 1 0 auto;
-      text-align: center;
-      padding: 4px 8px;
-      white-space: nowrap;
-    }
-    .recommend-tools-row,
     .history-tools-row {
       display: none;
       align-items: center;
@@ -1974,22 +1982,35 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
     .region-pill {
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(6, 10, 28, 0.85);
+      background: rgba(6, 10, 28, 0.9);
       color: var(--text-sub);
       border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 10px;
+      padding: 3px 8px;
+      font-size: 11px;
+      line-height: 1.2;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .region-pill.active {
-      background: radial-gradient(circle at 30% 0, rgba(255, 255, 255, 0.2), var(--accent));
+      background: linear-gradient(135deg, #ffe580 0%, #f5c84c 100%);
+      background-color: #f5c84c;
       color: #231b08;
-      border-color: transparent;
+      border-color: #f5c84c;
       font-weight: 600;
+      box-shadow: 0 0 8px rgba(245, 200, 76, 0.45);
+    }
+    .recommend-refresh-inline {
+      padding: 3px 8px;
+      font-size: 11px;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .track-extra-badge {
       display: inline-flex;
@@ -2049,10 +2070,6 @@
           <button id="shortcut-toggle-btn" class="shortcut-toggle-btn ripple-target" title="快捷键说明">⌨️</button>
         </div>
         <div class="header-status-group">
-          <button id="account-pill-btn" class="account-chip-btn ripple-target" hidden title="账号与云端同步">
-            <span class="sync-dot" id="header-sync-dot"></span>
-            <span id="header-account-name">未登录</span>
-          </button>
           <button id="install-app-btn" class="btn btn-secondary ripple-target" hidden data-i18n="installApp">安装应用</button>
           <span id="network-chip" class="chip">在线</span>
           <span id="app-mode-chip" class="chip chip-active" hidden>已安装</span>
@@ -2251,26 +2268,18 @@
       <!-- 右：播放列表 -->
       <section class="panel playlist-panel ripple-target">
         <div class="panel-header">
-          <div class="panel-title">
+          <div id="playlist-title-trigger" class="panel-title playlist-title-trigger" title="点击查看账号与云端同步">
             <span class="icon">📜</span>
             <span data-i18n="playlistTitle">播放列表</span>
           </div>
           <div class="playlist-header-actions">
-            <button id="playlist-account-btn" class="account-chip-btn ripple-target" hidden title="账号与云端同步">
-              <span class="sync-dot" id="playlist-sync-dot"></span>
-              <span id="playlist-account-name">未登录</span>
-            </button>
-            <button id="import-playlist-btn" class="btn btn-ghost btn-small btn-import ripple-target" data-i18n="importPlaylist">导入</button>
-          </div>
-        </div>
-
-        <div class="playlist-tabs-wrap">
-          <div class="playlist-tabs ripple-target">
-            <div class="playlist-tab" data-tab="recommend" data-i18n="tabRecommend">推荐</div>
-            <div class="playlist-tab active" data-tab="results" data-i18n="tabResults">搜索结果</div>
-            <div class="playlist-tab" data-tab="history" data-i18n="tabHistory">播放记录</div>
-            <div class="playlist-tab" data-tab="favorites" data-i18n="tabFavorites">我的收藏</div>
-            <div class="playlist-tab" data-tab="playlists" data-i18n="tabCustomLists">自建歌单</div>
+            <div class="playlist-tabs ripple-target">
+              <div class="playlist-tab" data-tab="recommend" data-i18n="tabRecommend">推荐</div>
+              <div class="playlist-tab active" data-tab="results" data-i18n="tabResults">结果</div>
+              <div class="playlist-tab" data-tab="history" data-i18n="tabHistory">记录</div>
+              <div class="playlist-tab" data-tab="favorites" data-i18n="tabFavorites">收藏</div>
+              <div class="playlist-tab" data-tab="playlists" data-i18n="tabCustomLists">歌单</div>
+            </div>
           </div>
         </div>
 
@@ -2278,20 +2287,20 @@
           <div class="playlist-bar">
             <div class="playlist-top-row">
               <span id="playlist-info" class="playlist-info"></span>
+              <div id="recommend-tools-row" class="recommend-inline-tools">
+                <div class="region-filter-group">
+                  <button type="button" class="region-pill active" data-region="all">全部</button>
+                  <button type="button" class="region-pill" data-region="cn">华语</button>
+                  <button type="button" class="region-pill" data-region="us">欧美</button>
+                  <button type="button" class="region-pill" data-region="jpkr">日韩</button>
+                </div>
+                <button id="recommend-refresh-btn" type="button" class="btn btn-ghost recommend-refresh-inline ripple-target">换一批</button>
+              </div>
               <div class="playmode-row">
                 <button class="playmode-btn active ripple-target" data-mode="list" title="列表循环">🔁</button>
                 <button class="playmode-btn ripple-target" data-mode="single" title="单曲循环">🔂</button>
                 <button class="playmode-btn ripple-target" data-mode="shuffle" title="随机播放">🔀</button>
               </div>
-            </div>
-            <div id="recommend-tools-row" class="recommend-tools-row">
-              <div class="region-filter-group">
-                <button type="button" class="region-pill active" data-region="all">全部 6:2:2</button>
-                <button type="button" class="region-pill" data-region="cn">华语 60%</button>
-                <button type="button" class="region-pill" data-region="us">欧美 20%</button>
-                <button type="button" class="region-pill" data-region="jpkr">日韩 20%</button>
-              </div>
-              <button id="recommend-refresh-btn" type="button" class="btn btn-ghost btn-small ripple-target">换一批</button>
             </div>
             <div id="history-tools-row" class="history-tools-row">
               <span id="history-count-label">最近播放记录</span>
@@ -2305,6 +2314,7 @@
               </div>
               <div class="playlist-file-actions">
                 <button id="new-playlist-btn" class="btn btn-ghost ripple-target" data-i18n="newPlaylist">新建歌单</button>
+                <button id="import-playlist-btn" class="btn btn-ghost btn-import ripple-target" data-i18n="importPlaylist">JSON导入</button>
                 <button id="import-playlist-file-btn" class="btn btn-ghost ripple-target" data-i18n="importPlaylistFile">导入备份</button>
                 <button id="export-playlist-btn" class="btn btn-ghost ripple-target" data-i18n="exportPlaylist">导出歌单</button>
                 <input id="import-playlist-input" type="file" accept="application/json,.json" style="display:none;" />
@@ -2551,17 +2561,17 @@
         lyricsEmpty:"暂无歌词，试着播放一首支持歌词的歌曲。",
         playlistTitle:"播放列表",
         tabRecommend:"推荐",
-        tabResults:"搜索结果",
-        tabHistory:"播放记录",
-        tabFavorites:"我的收藏",
-        tabCustomLists:"自建歌单",
-        playlistInfoRecommend:"热门新歌推荐（华语6成 · 欧美2成 · 日韩2成）",
+        tabResults:"结果",
+        tabHistory:"记录",
+        tabFavorites:"收藏",
+        tabCustomLists:"歌单",
+        playlistInfoRecommend:"",
         playlistInfoResults:"搜索结果列表",
         playlistInfoHistory:"最近播放记录",
         playlistInfoFavorites:"收藏列表",
         playlistInfoPlaylist:"歌单",
         newPlaylist:"新建歌单",
-        importPlaylist:"导入",
+        importPlaylist:"JSON导入",
         importPlaylistFile:"导入备份",
         exportPlaylist:"导出歌单",
         deletePlaylist:"删除歌单",
@@ -6536,12 +6546,12 @@
     function updatePlaylistInfoLabel(){
       const tab=document.querySelector('.playlist-tab.active')?.dataset.tab||state.activeTab||'recommend';
       if(tab==='recommend'){
-        const timeHint=state.recommendUpdatedAt
-          ? ' · ' + formatRelativeTime(state.recommendUpdatedAt) + '更新'
-          : '';
-        dom.playlistInfo.textContent = t('playlistInfoRecommend') + timeHint;
+        dom.playlistInfo.style.display='none';
+        dom.playlistInfo.textContent='';
+        return;
       }
-      else if(tab==='results') dom.playlistInfo.textContent = t('playlistInfoResults');
+      dom.playlistInfo.style.display='';
+      if(tab==='results') dom.playlistInfo.textContent = t('playlistInfoResults');
       else if(tab==='history') dom.playlistInfo.textContent = `${t('playlistInfoHistory')} (${state.history.length})`;
       else if(tab==='favorites') dom.playlistInfo.textContent = `${t('playlistInfoFavorites')} (${state.favorites.length})`;
       else {
@@ -7062,6 +7072,7 @@
       dom.addCurrentBtn=$('add-current-btn');
       dom.importPlaylistBtn=$('import-playlist-btn');
 
+      dom.playlistTitleTrigger=$('playlist-title-trigger');
       dom.accountPillBtn=$('account-pill-btn');
       dom.headerSyncDot=$('header-sync-dot');
       dom.headerAccountName=$('header-account-name');
@@ -7228,8 +7239,14 @@
         dom.clearHistoryBtn.addEventListener('click', clearPlayHistory);
       }
 
-      // 登录与账号同步弹窗事件
+      // 登录与账号同步弹窗事件（点击「播放列表」标题触发）
       if(dom.authLoginForm) dom.authLoginForm.addEventListener('submit', handleLoginSubmit);
+      if(dom.playlistTitleTrigger){
+        dom.playlistTitleTrigger.addEventListener('click', ()=>{
+          if(state.auth && state.auth.token) openAccountModal();
+          else showAuthOverlay();
+        });
+      }
       if(dom.accountPillBtn) dom.accountPillBtn.addEventListener('click', openAccountModal);
       if(dom.playlistAccountBtn) dom.playlistAccountBtn.addEventListener('click', openAccountModal);
       if(dom.accountCloseBtn) dom.accountCloseBtn.addEventListener('click', closeAccountModal);
