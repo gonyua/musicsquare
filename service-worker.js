@@ -1,22 +1,23 @@
 /* MusicSquare PWA Service Worker: Cache-first shell with reliable background revalidation & update notify */
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const CACHE_NAME = `musicsquare-shell-${CACHE_VERSION}`;
 
 /* 核心应用壳：任一失败将中止新 SW 安装，保住旧缓存，杜绝白屏 */
 const PRECACHE_CORE = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './js/vendor/echarts.min.js?v=5.5.1'
 ];
 
 /* 静态资源：失败不阻塞安装 */
 const PRECACHE_OPTIONAL = [
   './docs/logo.png',
-  './icons/app-icon.svg?v=20261130',
-  './icons/icon-192.png?v=20261130',
-  './icons/icon-512.png?v=20261130',
-  './icons/maskable-512.png?v=20261130',
-  './icons/apple-touch-icon.png?v=20261130',
+  './icons/app-icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/maskable-512.png',
+  './icons/apple-touch-icon.png',
   './fonts/baloo2-400-latin.woff2',
   './fonts/baloo2-600-latin.woff2',
   './fonts/nunito-400-latin.woff2',
@@ -47,6 +48,7 @@ function isMediaOrFontAsset(url) {
     p.startsWith('/icons/') ||
     p.startsWith('/fonts/') ||
     p.startsWith('/docs/') ||
+    p.includes('/vendor/') ||
     p.endsWith('.png') ||
     p.endsWith('.svg') ||
     p.endsWith('.gif') ||

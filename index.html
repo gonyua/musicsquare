@@ -5,27 +5,26 @@
   <title>音乐站</title>
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
   <meta name="description" content="MusicSquare 音乐站，支持多平台音乐搜索、播放、收藏与歌单管理。" />
   <meta name="theme-color" content="#02030a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="音乐站" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261130" />
-  <link rel="icon" href="./icons/app-icon.svg?v=20261130" type="image/svg+xml" />
-  <link rel="icon" href="./icons/icon-192.png?v=20261130" sizes="192x192" type="image/png" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261130" />
-  <!-- iOS PWA 暗黑模式启动图：冷启动时显示 #02030a 深空暗色闪屏，杜绝白屏 -->
-  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1320x2868.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1290x2796.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1284x2778.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1242x2688.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./icons/splash-828x1792.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1206x2622.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1179x2556.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1170x2532.png?v=20261130" />
-  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./icons/splash-1125x2436.png?v=20261130" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <!-- iOS PWA 暗黑模式启动图：与 stocksquare 完全一致的路径写法，确保系统缓存与原生淡出 -->
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1320x2868.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1290x2796.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1284x2778.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1242x2688.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-828x1792.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1206x2622.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1179x2556.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1170x2532.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1125x2436.png" />
+  <script defer src="js/vendor/echarts.min.js?v=5.5.1"></script>
   <style>
     /* 本地字体：不再请求 Google，局域网/离线也能秒开 */
     @font-face {
@@ -102,12 +101,17 @@
       display: none;
     }
 
-    /* 主容器：四周留白 */
+    /* 主容器：四周留白 + 轻柔首屏淡入 */
+    @keyframes app-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
     .app {
       position: relative;
       z-index: 1;
       display: flex;
       flex-direction: column;
+      animation: app-fade-in 0.24s ease-out both;
       height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 88px);
       margin:
         calc(var(--safe-top) + 44px)
@@ -1109,12 +1113,18 @@
       align-items:stretch;
       gap:5px;
     }
-    .playlist-select-tools,
-    .playlist-file-actions {
+    .playlist-select-tools {
       display:flex;
       align-items:center;
       gap:6px;
-      flex-wrap:wrap;
+      flex-wrap:nowrap;
+    }
+    .playlist-file-actions {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:4px;
+      flex-wrap:nowrap;
     }
     .playlist-select-tools select {
       flex:1;
@@ -1128,8 +1138,13 @@
       outline:none;
     }
     .playlist-file-actions .btn {
-      padding:4px 10px;
-      font-size:11px;
+      flex:1 1 0;
+      min-width:0;
+      padding:4px 4px;
+      font-size:10px;
+      line-height:1.2;
+      text-align:center;
+      white-space:nowrap;
     }
 
     .playmode-row {
@@ -1828,16 +1843,17 @@
       flex-shrink: 0;
     }
     .fs-lyrics-scroll {
+      position: relative;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 24px 8px;
-      scroll-padding: 30% 0;
+      padding: 0 8px;
     }
     .fs-lyrics-inner {
+      position: relative;
       max-width: 680px;
       margin: 0 auto;
-      padding: 20vh 6px 32vh;
+      padding: 42vh 6px 45vh;
       text-align: center;
     }
     .fs-lyrics-line {
@@ -2229,13 +2245,13 @@
               <div class="playlist-select-tools">
                 <select id="playlist-select"></select>
                 <button id="add-current-btn" class="btn btn-secondary btn-icon ripple-target" title="把当前歌曲加入歌单">＋</button>
-                <button id="delete-playlist-btn" class="btn btn-ghost ripple-target" data-i18n="deletePlaylist">删除歌单</button>
               </div>
               <div class="playlist-file-actions">
                 <button id="new-playlist-btn" class="btn btn-ghost ripple-target" data-i18n="newPlaylist">新建歌单</button>
-                <button id="import-playlist-btn" class="btn btn-ghost btn-import ripple-target" data-i18n="importPlaylist">JSON导入</button>
-                <button id="import-playlist-file-btn" class="btn btn-ghost ripple-target" data-i18n="importPlaylistFile">导入备份</button>
                 <button id="export-playlist-btn" class="btn btn-ghost ripple-target" data-i18n="exportPlaylist">导出歌单</button>
+                <button id="delete-playlist-btn" class="btn btn-ghost ripple-target" data-i18n="deletePlaylist">删除歌单</button>
+                <button id="import-playlist-file-btn" class="btn btn-ghost ripple-target" data-i18n="importPlaylistFile">导入备份</button>
+                <button id="import-playlist-btn" class="btn btn-ghost btn-import ripple-target" data-i18n="importPlaylist">JSON导入</button>
                 <input id="import-playlist-input" type="file" accept="application/json,.json" style="display:none;" />
               </div>
             </div>
@@ -3999,11 +4015,21 @@
         album,
         artwork
       });
+      // iOS 每次重设 MediaMetadata 后同步重申 playbackState，防止锁屏播放按钮错误显示为暂停态
+      updateMediaSessionPlaybackState();
+    }
+
+    function isAudioActivelyPlaying(){
+      if(dom.audio && dom.audio.src){
+        return !dom.audio.paused && !dom.audio.ended;
+      }
+      return !!state.isPlaying;
     }
 
     function updateMediaSessionPlaybackState(){
       if(!hasMediaSessionSupport()) return;
-      navigator.mediaSession.playbackState=state.currentTrack?(state.isPlaying?'playing':'paused'):'none';
+      const playing=isAudioActivelyPlaying();
+      navigator.mediaSession.playbackState=state.currentTrack?(playing?'playing':'paused'):'none';
     }
 
     function updateMediaSessionPositionState(force){
@@ -4012,11 +4038,12 @@
       if(!force && now - lastPositionStateSyncAt < 900) return;
       lastPositionStateSyncAt=now;
       const duration=dom.audio && isFinite(dom.audio.duration) ? dom.audio.duration : 0;
+      const playing=isAudioActivelyPlaying();
       try{
         if(duration > 0){
           navigator.mediaSession.setPositionState({
             duration,
-            playbackRate:dom.audio.playbackRate||1,
+            playbackRate:playing ? (dom.audio.playbackRate||1) : 0,
             position:Math.min(dom.audio.currentTime||0,duration)
           });
         }else{
@@ -5954,8 +5981,10 @@
       if(!act) return;
       act.classList.add('active');
       const box=dom.fsLyricsScroll;
-      const lineTop=dom.fsLyricsInner.offsetTop + act.offsetTop;
-      const targetTop=lineTop - box.clientHeight*0.42 + (act.offsetHeight||32)*0.5;
+      // 使用 getBoundingClientRect 精确计算相对滚动容器的距离，确保当前行始终正中居中
+      const boxRect=box.getBoundingClientRect();
+      const actRect=act.getBoundingClientRect();
+      const targetTop=box.scrollTop + (actRect.top - boxRect.top) - (box.clientHeight - actRect.height) / 2;
       const maxScroll=Math.max(0, box.scrollHeight - box.clientHeight);
       box.scrollTo({
         top:Math.min(maxScroll, Math.max(0, targetTop)),
@@ -6188,6 +6217,8 @@
         dom.playerStatus.textContent=t('playerStatusPlaying');
         updateLyricsHighlight(dom.audio.currentTime||0);
         updateMediaSessionMetadata(true);
+        updateMediaSessionPlaybackState();
+        updateMediaSessionPositionState(true);
         scheduleNextLockscreenLyricSync();
         recordPlayHistory(track);
         saveUIState(true);
@@ -6261,15 +6292,9 @@
     }
 
     function warmNextAudio(track){
-      if(!track || !track.audioUrl) return;
-      try{
-        if(!nextAudioWarmup) nextAudioWarmup = new Audio();
-        if(nextAudioWarmup.src !== track.audioUrl){
-          nextAudioWarmup.preload='auto';
-          nextAudioWarmup.src=track.audioUrl;
-          nextAudioWarmup.load();
-        }
-      }catch(e){}
+      // 不在页面内创建第二个处于暂停态的 new Audio().load()，
+      // 避免在 iPhone 锁屏时干扰 iOS Now Playing 对当前正在播放状态的判定（导致锁屏按钮误显示为暂停图标）。
+      return;
     }
 
     async function prepareUpcomingTrack(){
@@ -7246,10 +7271,15 @@
           const cur=dom.audio.currentTime||0;
           updateLyricsHighlight(cur, true);
           updateMediaSessionMetadata();
+          updateMediaSessionPlaybackState();
           updateMediaSessionPositionState(true);
         }else if(document.hidden){
           saveUIState(true);
-          if(state.isPlaying) scheduleNextLockscreenLyricSync();
+          if(isAudioActivelyPlaying()){
+            updateMediaSessionPlaybackState();
+            updateMediaSessionPositionState(true);
+            scheduleNextLockscreenLyricSync();
+          }
         }
       });
       window.addEventListener('pagehide', ()=>saveUIState(true));
