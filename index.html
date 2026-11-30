@@ -563,24 +563,20 @@
     .source-dot.puduoduo{ background:#aed581; color:#aed581;}
     .source-dot.audius  { background:#ce93d8; color:#ce93d8;}
 
-    .limit-row {
-      display: flex;
+    .search-limit-inline {
+      display: inline-flex;
       align-items: center;
-      gap: 8px 10px;
-      flex-wrap: wrap;
+      gap: 5px;
       font-size: 11px;
       color: var(--text-sub);
+      white-space: nowrap;
     }
-    .limit-row #load-more-btn {
-      margin-left: auto;
-      flex-shrink: 0;
-    }
-    .limit-row select {
+    .search-limit-inline select {
       background: rgba(5,7,24,0.8);
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.18);
       color: var(--text-main);
-      padding: 3px 8px;
+      padding: 2px 7px;
       font-size: 11px;
       outline: none;
     }
@@ -588,8 +584,16 @@
     .search-stats {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 11px;
       color: var(--text-sub);
+    }
+    .search-stats-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .search-results-mini {
@@ -1007,12 +1011,6 @@
       padding:2px;
       background:rgba(0,0,0,0.35);
       font-size:11px;
-      max-width:100%;
-      overflow-x:auto;
-      scrollbar-width:none;
-    }
-    .playlist-tabs::-webkit-scrollbar {
-      display:none;
     }
     .playlist-tab {
       padding:3px 7px;
@@ -1023,11 +1021,10 @@
       flex-shrink:0;
     }
     .playlist-tab.active {
-      background:linear-gradient(135deg, #9ad0ff 0%, #5ea8ff 100%);
-      background-color:#5ea8ff;
+      background:radial-gradient(circle at 30% 0, rgba(255,255,255,0.15), rgba(104,174,255,0.9));
       color:#02040a;
       font-weight:600;
-      box-shadow:0 0 8px rgba(104,174,255,0.65);
+      box-shadow:0 0 8px rgba(104,174,255,0.7);
     }
     .playlist-title-trigger {
       cursor:pointer;
@@ -1463,7 +1460,7 @@
         display:none;
       }
       /* 手机端已经支持滚动触发加载更多，隐藏手动按钮以减少拥挤。 */
-      .limit-row #load-more-btn{
+      #load-more-btn{
         display:none;
       }
       .layout{
@@ -1514,62 +1511,6 @@
         text-align:center;
         flex-shrink:0;
       }
-    }
-
-    /* ===== 暗黑模式开屏页 ===== */
-    #app-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 4000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      background:
-        radial-gradient(circle at 18% 12%, rgba(27, 35, 64, 0.92) 0, transparent 52%),
-        radial-gradient(circle at 86% 88%, rgba(33, 26, 56, 0.92) 0, transparent 55%),
-        #02030a;
-      color: var(--text-main);
-      transition: opacity 0.28s ease, visibility 0.28s ease;
-    }
-    #app-splash.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .splash-icon-wrap {
-      width: 96px;
-      height: 96px;
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow:
-        0 18px 44px rgba(0, 0, 0, 0.85),
-        0 0 32px rgba(245, 200, 76, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: #05070f;
-    }
-    .splash-icon-wrap img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-    }
-    .splash-title {
-      font-family: "Baloo 2", "Nunito", system-ui, -apple-system, sans-serif;
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      background: linear-gradient(120deg, #ffe6a7, #ff9bd4, #8fd5ff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .splash-sub {
-      font-size: 12px;
-      color: var(--text-sub);
-      letter-spacing: 0.12em;
-      margin-top: -10px;
     }
 
     /* ===== 首次登录遮罩（暗黑玻璃拟态） ===== */
@@ -1965,11 +1906,6 @@
       gap: 4px;
       flex: 1 1 auto;
       min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .recommend-inline-tools::-webkit-scrollbar {
-      display: none;
     }
     .history-tools-row {
       display: none;
@@ -1987,7 +1923,7 @@
     }
     .region-pill {
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(6, 10, 28, 0.9);
+      background: rgba(6, 10, 28, 0.85);
       color: var(--text-sub);
       border-radius: 999px;
       padding: 3px 8px;
@@ -1998,19 +1934,11 @@
       flex-shrink: 0;
     }
     .region-pill.active {
-      background: linear-gradient(135deg, #ffe580 0%, #f5c84c 100%);
-      background-color: #f5c84c;
+      background: radial-gradient(circle at 30% 0, rgba(255, 255, 255, 0.32), var(--accent)), var(--accent);
       color: #231b08;
-      border-color: #f5c84c;
+      border-color: var(--accent);
       font-weight: 600;
-      box-shadow: 0 0 8px rgba(245, 200, 76, 0.45);
-    }
-    .recommend-refresh-inline {
-      padding: 3px 8px;
-      font-size: 11px;
-      line-height: 1.2;
-      white-space: nowrap;
-      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(245, 200, 76, 0.7);
     }
     .track-extra-badge {
       display: inline-flex;
@@ -2049,15 +1977,6 @@
   </style>
 </head>
 <body>
-  <!-- 暗黑模式开屏过渡层（零白屏，与 iOS 启动图无缝衔接） -->
-  <div id="app-splash" aria-hidden="true">
-    <div class="splash-icon-wrap">
-      <img src="./icons/icon-192.png?v=20261130" alt="MusicSquare" />
-    </div>
-    <div class="splash-title">MusicSquare</div>
-    <div class="splash-sub">音乐站</div>
-  </div>
-
   <canvas id="bg-canvas"></canvas>
 
   <div class="app">
@@ -2089,7 +2008,16 @@
             <span class="icon">🔍</span>
             <span data-i18n="searchTitle">歌曲搜索</span>
           </div>
-          <span class="chip" data-i18n="searchSubtitle">多平台聚合（11 音源）</span>
+          <div class="search-limit-inline">
+            <span data-i18n="perSourceCount">每个源加载</span>
+            <select id="limit-select">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+            </select>
+            <span data-i18n="perSourceCountTail">首结果</span>
+          </div>
         </div>
         <div class="search-panel-content">
           <div class="search-row ripple-target">
@@ -2157,23 +2085,14 @@
             </label>
           </div>
 
-          <div class="limit-row">
-            <span data-i18n="perSourceCount">每个源加载</span>
-            <select id="limit-select">
-              <option value="5">5</option>
-              <option value="10" selected>10</option>
-              <option value="20">20</option>
-              <option value="30">30</option>
-            </select>
-            <span data-i18n="perSourceCountTail">首结果</span>
-            <button id="load-more-btn" class="btn btn-secondary ripple-target" data-i18n="loadMore">
-              加载更多
-            </button>
-          </div>
-
           <div class="search-stats">
             <span id="search-status" data-i18n="searchStatusIdle">尚未搜索，试试输入“周杰伦”？</span>
-            <span id="search-count">0</span>
+            <div class="search-stats-right">
+              <span id="search-count">0</span>
+              <button id="load-more-btn" class="btn btn-secondary btn-small ripple-target" data-i18n="loadMore">
+                加载更多
+              </button>
+            </div>
           </div>
 
           <div id="search-mini-list" class="search-results-mini"></div>
@@ -2294,7 +2213,7 @@
                   <button type="button" class="region-pill" data-region="us">欧美</button>
                   <button type="button" class="region-pill" data-region="jpkr">日韩</button>
                 </div>
-                <button id="recommend-refresh-btn" type="button" class="btn btn-ghost recommend-refresh-inline ripple-target">换一批</button>
+                <button id="recommend-refresh-btn" type="button" class="btn btn-ghost btn-small ripple-target">换一批</button>
               </div>
               <div class="playmode-row">
                 <button class="playmode-btn active ripple-target" data-mode="list" title="列表循环">🔁</button>
@@ -2946,13 +2865,6 @@
     function getUserStorageKey(suffix){
       const u=(state.auth && state.auth.username) ? state.auth.username : '_guest';
       return `ms-user:${u}:${suffix}`;
-    }
-
-    function hideAppSplash(){
-      const el=$('app-splash');
-      if(!el || el.classList.contains('hide')) return;
-      el.classList.add('hide');
-      setTimeout(()=>{ if(el && el.parentNode) el.style.display='none'; }, 320);
     }
 
     function updateSyncStatusUI(){
@@ -7469,16 +7381,12 @@
       if(state.auth && state.auth.token && state.auth.username){
         // 二次打开：先秒读本地缓存并完整还原上次播放歌曲/模式/Tab/搜索结果
         restoreUIState();
-        setTimeout(hideAppSplash, 220);
         // 后台异步拉取 CF D1 最新数据并刷新界面，同时读取 D1 预热的推荐榜单
         syncFromCloudD1();
         loadRecommendations(false);
       }else{
         // 首次打开或清缓存后：先显示登录页
-        setTimeout(()=>{
-          hideAppSplash();
-          showAuthOverlay();
-        }, 220);
+        showAuthOverlay();
       }
     }
 
