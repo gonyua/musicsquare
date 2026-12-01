@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 生成 iOS apple-touch-startup-image 启动图。
+ * 生成 iOS apple-touch-startup-image 启动图（浅色 / 深色两套，文件名 splash-{light|dark}-WxH.png）。
  * 直接取 index.html 里的 #boot-splash 开屏衔接层（HTML + 样式），用无头 Chrome 按各机型尺寸截图，
  * 保证"系统启动图"与"网页首帧"像素级一致，消除切换时的跳色/闪屏。
  *
@@ -36,14 +36,19 @@ export const DEVICES = [
 ];
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-// Chrome 窗口最小宽度约 500px：页面里画一个 w×h 的固定画布放在左上角，截图后再裁剪到 w×h
-const pageFor = (w, h) => `<!doctype html><html><head><meta charset="utf-8">
+const style = html.match(/<style id="boot-splash-style">([\s\S]*?)<\/style>/);
+if (!style) throw new Error('index.html 中找不到 <style id="boot-splash-style">');
+
+// 直接复用 index.html 里衔接层的样式（单一来源），只覆盖定位：
+// Chrome 窗口最小宽度约 500px，所以画一个 w×h 的固定画布放在左上角，截图后再裁剪到 w×h
+const pageFor = (w, h, theme) => `<!doctype html><html data-splash="${theme}"><head><meta charset="utf-8">
+<style>${style[1]}</style>
 <style>
-html,body{margin:0;padding:0;background:#02030a;overflow:hidden}
-#boot-splash{display:flex!important;position:absolute;top:0;left:0;width:${w}px;height:${h}px;align-items:center;justify-content:center;background:#02030a}
-#boot-splash .bs-icon{width:96px;height:96px;border-radius:22px;overflow:hidden;box-shadow:0 10px 32px rgba(0,0,0,.55)}
-#boot-splash svg{width:96px;height:96px;display:block}
+html,body{margin:0;padding:0;overflow:hidden;background:#808080}
+#boot-splash{display:flex!important;position:absolute!important;top:0;left:0;right:auto;bottom:auto;width:${w}px;height:${h}px;transition:none}
 </style></head><body>${markup[0]}</body></html>`;
+
+const THEMES = ['light', 'dark'];
 
 const tmp = mkdtempSync(join(tmpdir(), 'ms-splash-'));
 const file = join(tmp, 'splash.html');
@@ -64,9 +69,9 @@ function shoot(args, out) {
 }
 
 try {
-  for (const [w, h, dpr] of DEVICES) {
-    const out = join(root, 'icons', `splash-${w * dpr}x${h * dpr}.png`);
-    writeFileSync(file, pageFor(w, h));
+  for (const theme of THEMES) for (const [w, h, dpr] of DEVICES) {
+    const out = join(root, 'icons', `splash-${theme}-${w * dpr}x${h * dpr}.png`);
+    writeFileSync(file, pageFor(w, h, theme));
     const winW = Math.max(w, 600);
     await shoot([
       '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
