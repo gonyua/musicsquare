@@ -15,16 +15,43 @@
   <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <!-- iOS PWA 暗黑模式启动图：与 stocksquare 完全一致的路径写法，确保系统缓存与原生淡出 -->
+  <!-- iOS PWA 启动图：纯 #02030a + 正中 logo，由 node scripts/gen-splash.mjs 从 #boot-splash 渲染生成，与网页首帧一致 -->
   <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1320x2868.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1290x2796.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1284x2778.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1260x2736.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1242x2688.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-828x1792.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1242x2208.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1206x2622.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1179x2556.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1170x2532.png" />
   <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1125x2436.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-750x1334.png" />
+  <!-- 启动衔接层：与 apple-touch-startup-image 像素级一致（纯 #02030a + 正中 96pt logo），
+       让"系统启动图 -> 网页首帧"无缝衔接，再淡出到内容。仅主屏 standalone 模式显示。
+       修改此处样式后需用 node scripts/gen-splash.mjs 重新生成启动图。 -->
+  <style>
+    #boot-splash{display:none}
+    @media all and (display-mode: standalone){ #boot-splash{display:flex} }
+    html.ios-standalone #boot-splash{display:flex}
+    #boot-splash{
+      position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;
+      align-items:center;justify-content:center;
+      background:#02030a;
+      opacity:1;transition:opacity .32s ease;
+      pointer-events:none;
+    }
+    #boot-splash.hide{opacity:0}
+    #boot-splash .bs-icon{
+      width:96px;height:96px;border-radius:22px;overflow:hidden;
+      box-shadow:0 10px 32px rgba(0,0,0,.55);
+    }
+    #boot-splash svg{width:96px;height:96px;display:block}
+  </style>
+  <script>
+    if(window.navigator.standalone===true){document.documentElement.classList.add('ios-standalone');}
+  </script>
   <script defer src="js/vendor/echarts.min.js?v=5.5.1"></script>
   <style>
     /* 本地字体：不再请求 Google，局域网/离线也能秒开 */
@@ -1989,6 +2016,20 @@
   </style>
 </head>
 <body>
+  <div id="boot-splash" aria-hidden="true"><div class="bs-icon"><svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bs-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="#24325B"/><stop offset="0.5" stop-color="#111A37"/><stop offset="1" stop-color="#05070F"/></linearGradient><radialGradient id="bs-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(152 108) rotate(46.3) scale(430)"><stop stop-color="#FFE38F" stop-opacity="0.92"/><stop offset="0.5" stop-color="#FF8CC2" stop-opacity="0.26"/><stop offset="1" stop-color="#45C6FF" stop-opacity="0"/></radialGradient><linearGradient id="bs-note" x1="214" y1="104" x2="328" y2="362" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE285"/><stop offset="1" stop-color="#FF80B8"/></linearGradient></defs><rect width="512" height="512" fill="url(#bs-bg)"/><rect width="512" height="512" fill="url(#bs-glow)"/><circle cx="256" cy="256" r="168" fill="#FFFFFF" fill-opacity="0.02"/><circle cx="256" cy="256" r="150" fill="#0C1227" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/><circle cx="256" cy="256" r="112" fill="#060910" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2"/><circle cx="256" cy="256" r="18" fill="#131B34" stroke="#F7D777" stroke-width="8"/><path d="M304 126C304 117.716 310.716 111 319 111H330.427C333.386 111 336.279 111.873 338.744 113.509L382.318 142.415C386.51 145.196 389.031 149.893 389.031 154.922V186.782C389.031 198.269 376.4 205.313 366.594 199.27L334 179.183V292.5C334 333.645 300.645 367 259.5 367C218.355 367 185 333.645 185 292.5C185 251.355 218.355 218 259.5 218C275.48 218 290.285 223.033 302.406 231.599L304 232.725V126Z" fill="url(#bs-note)"/><circle cx="245" cy="292" r="58" fill="url(#bs-note)"/><circle cx="245" cy="292" r="34" fill="#FFF5C9" fill-opacity="0.35"/><circle cx="377" cy="169" r="18" fill="#6DE7FF" fill-opacity="0.95"/><circle cx="133" cy="148" r="10" fill="#FFE48D" fill-opacity="0.9"/><circle cx="154" cy="388" r="14" fill="#FF81B9" fill-opacity="0.78"/></svg></div></div>
+  <script>
+    /* 开屏衔接层淡出：init() 完成后调用；4 秒兜底，防止脚本异常时一直盖住页面 */
+    window.__hideBootSplash=function(){
+      var el=document.getElementById('boot-splash');
+      if(!el||el.__hiding)return; el.__hiding=true;
+      var raf=window.requestAnimationFrame||function(f){return setTimeout(f,16);};
+      raf(function(){raf(function(){
+        el.classList.add('hide');
+        setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },400);
+      });});
+    };
+    setTimeout(window.__hideBootSplash,4000);
+  </script>
   <canvas id="bg-canvas"></canvas>
 
   <div class="app">
@@ -7422,7 +7463,10 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded',init);
+    document.addEventListener('DOMContentLoaded',()=>{
+      try{ init(); }
+      finally{ if(window.__hideBootSplash) window.__hideBootSplash(); }
+    });
   })();
   </script>
 </body>
