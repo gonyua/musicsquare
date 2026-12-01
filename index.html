@@ -16,11 +16,24 @@
   <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <!-- iOS PWA 启动：
-       点图标后、网页首帧前，iOS 一定先显示系统底色（浅色=白 / 深色=黑），网页无法改变（WebKit #215479）。
-       apple-touch-startup-image 在 iOS 上不按当前主题选图（实测浅色也显示深色图），所以不再使用启动图。
-       方案：整个 App 跟随系统主题（浅色界面 / 深色界面），系统底色 -> 同色衔接层 -> 同色内容，全程无跳色。
-       状态栏用 default + 分主题 theme-color（black-translucent 文字恒为白色，浅色界面下看不见）。 -->
+  <!-- iOS PWA 启动（参照 MoonTV/moviesquare 的做法）：
+       - 一套"品牌色"启动图：中等深度蓝紫底 + 中心光晕 + 132pt logo，浅色/深色系统共用。
+         不分浅/深两套：iOS 不按当前主题选启动图（实测浅色也显示深色图），只能用一张两种模式都好看的。
+       - 页面本身跟随系统深浅色（见主样式表末尾的浅色主题）。
+       - #boot-splash 衔接层与启动图完全同一画面，init 后淡出到页面。
+       启动图由 node scripts/gen-splash.mjs 从 #boot-splash 渲染生成；改样式后重跑并把 ?v= 加 1。 -->
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1320x2868.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1290x2796.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1284x2778.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1260x2736.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1242x2688.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/musicsquare-828x1792.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1242x2208.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1206x2622.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1179x2556.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1170x2532.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/musicsquare-1125x2436.png?v=3" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/musicsquare-750x1334.png?v=3" />
   <style id="boot-splash-style">
     html{background:#02030a}
     @media (prefers-color-scheme: light){ html{background:#f6f7fb} }
@@ -30,20 +43,18 @@
     #boot-splash{
       position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;
       align-items:center;justify-content:center;
-      background:#000000;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(98,84,170,0.55) 0, rgba(60,56,120,0.28) 32%, transparent 62%),
+        linear-gradient(180deg, #1d2140 0%, #181a35 45%, #101125 100%);
       opacity:1;transition:opacity .35s ease;
       pointer-events:none;
     }
     #boot-splash.hide{opacity:0}
     #boot-splash .bs-icon{
-      width:96px;height:96px;border-radius:22px;overflow:hidden;
-      box-shadow:0 10px 32px rgba(0,0,0,.55);
+      width:132px;height:132px;border-radius:30px;overflow:hidden;
+      box-shadow:0 14px 40px rgba(5,6,20,.55);
     }
-    #boot-splash svg{width:96px;height:96px;display:block}
-    @media (prefers-color-scheme: light){
-      #boot-splash{background:#ffffff}
-      #boot-splash .bs-icon{box-shadow:0 10px 28px rgba(20,30,70,.18)}
-    }
+    #boot-splash svg{width:132px;height:132px;display:block}
   </style>
   <script>
     if(window.navigator.standalone===true){document.documentElement.classList.add('ios-standalone');}
