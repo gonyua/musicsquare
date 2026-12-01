@@ -1,50 +1,29 @@
 <!DOCTYPE html>
-<html lang="zh" style="background:#02030a">
+<html lang="zh">
 <head>
   <meta charset="UTF-8" />
   <title>音乐站</title>
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="MusicSquare 音乐站，支持多平台音乐搜索、播放、收藏与歌单管理。" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#02030a" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7fb" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#02030a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="音乐站" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <!-- iOS PWA 启动图（跟随系统主题）：
-       点图标后 iOS 先露出一帧原生 WebView 底色（浅色=白 / 深色=黑），网页无法改变这一帧（WebKit #215479）。
-       所以启动图底色与系统色保持一致：浅色纯白、深色纯黑 + 正中 96pt logo，让这一帧"隐形"；
-       再由同款网页衔接层 #boot-splash 淡入深色内容。图片由 node scripts/gen-splash.mjs 从 #boot-splash 渲染生成。 -->
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1320x2868.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1290x2796.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1284x2778.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1260x2736.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1242x2688.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-light-828x1792.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1242x2208.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1206x2622.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1179x2556.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1170x2532.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-light-1125x2436.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-light-750x1334.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1320x2868.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1290x2796.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1284x2778.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1260x2736.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1242x2688.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-dark-828x1792.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1242x2208.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1206x2622.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1179x2556.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1170x2532.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-dark-1125x2436.png" />
-  <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-dark-750x1334.png" />
-  <!-- 启动衔接层：与启动图像素级一致，仅主屏 standalone 模式显示。修改样式后需重跑 node scripts/gen-splash.mjs -->
+  <!-- iOS PWA 启动：
+       点图标后、网页首帧前，iOS 一定先显示系统底色（浅色=白 / 深色=黑），网页无法改变（WebKit #215479）。
+       apple-touch-startup-image 在 iOS 上不按当前主题选图（实测浅色也显示深色图），所以不再使用启动图。
+       方案：整个 App 跟随系统主题（浅色界面 / 深色界面），系统底色 -> 同色衔接层 -> 同色内容，全程无跳色。
+       状态栏用 default + 分主题 theme-color（black-translucent 文字恒为白色，浅色界面下看不见）。 -->
   <style id="boot-splash-style">
+    html{background:#02030a}
+    @media (prefers-color-scheme: light){ html{background:#f6f7fb} }
     #boot-splash{display:none}
     @media all and (display-mode: standalone){ #boot-splash{display:flex} }
     html.ios-standalone #boot-splash{display:flex}
@@ -52,36 +31,22 @@
       position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;
       align-items:center;justify-content:center;
       background:#000000;
-      opacity:1;transition:opacity .4s ease;
+      opacity:1;transition:opacity .35s ease;
       pointer-events:none;
     }
-    html[data-splash="light"] #boot-splash{background:#ffffff}
     #boot-splash.hide{opacity:0}
     #boot-splash .bs-icon{
       width:96px;height:96px;border-radius:22px;overflow:hidden;
       box-shadow:0 10px 32px rgba(0,0,0,.55);
     }
-    html[data-splash="light"] #boot-splash .bs-icon{box-shadow:0 10px 28px rgba(0,0,0,.18)}
     #boot-splash svg{width:96px;height:96px;display:block}
+    @media (prefers-color-scheme: light){
+      #boot-splash{background:#ffffff}
+      #boot-splash .bs-icon{box-shadow:0 10px 28px rgba(20,30,70,.18)}
+    }
   </style>
   <script>
-    /* 判断衔接层用浅色还是深色：
-       iOS 会一直使用"添加到主屏幕"那一刻主题对应的启动图（WebKit #259328），之后系统切换深浅色也不变。
-       因此在主屏模式首次打开时记下当时的系统主题（≈添加时的主题），以后衔接层都沿用它，保证与启动图一致。
-       主屏 App 的存储与 Safari 隔离，删除图标重新添加后会重新记录。 */
-    (function(){
-      var d=document.documentElement, nav=window.navigator;
-      var mm=function(q){ try{ return !!(window.matchMedia&&window.matchMedia(q).matches); }catch(e){ return false; } };
-      var standalone = nav.standalone===true || mm('(display-mode: standalone)');
-      if(nav.standalone===true) d.classList.add('ios-standalone');
-      var t=null;
-      try{ t=localStorage.getItem('ms-splash-theme'); }catch(e){}
-      if(t!=='light' && t!=='dark'){
-        t = mm('(prefers-color-scheme: light)') ? 'light' : 'dark';
-        if(standalone){ try{ localStorage.setItem('ms-splash-theme',t); }catch(e){} }
-      }
-      d.setAttribute('data-splash',t);
-    })();
+    if(window.navigator.standalone===true){document.documentElement.classList.add('ios-standalone');}
   </script>
   <script defer src="js/vendor/echarts.min.js?v=5.5.1"></script>
   <style>
@@ -2043,6 +2008,207 @@
       font-size: 12px;
       color: var(--text-sub);
       line-height: 1.6;
+    }
+
+    /* ===================================================================
+       浅色主题：跟随系统 prefers-color-scheme: light 自动切换
+       目的：iOS PWA 冷启动时系统先显示白底，界面同为浅色才不会"闪"。
+       只覆盖颜色，不改布局；深色主题保持原样。
+       =================================================================== */
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg-dark: #f6f7fb;
+        --app-shell-bg: #f6f7fb;
+        --panel-glass: rgba(255, 255, 255, 0.82);
+        --panel-glass-soft: rgba(255, 255, 255, 0.82);
+        --accent: #f5c84c;
+        --accent-strong: #c98a00;
+        --accent-pink: #e0508f;
+        --accent-blue: #1a8fd8;
+        --accent-green: #0f9b72;
+        --accent-red: #e3395b;
+        --text-main: #1b1e33;
+        --text-sub: #646b8d;
+        --border-subtle: rgba(25, 35, 80, 0.10);
+      }
+      html, body { background: #f6f7fb; }
+      .app {
+        border: 1px solid rgba(25, 35, 80, 0.08);
+        background: #f6f7fb;
+        box-shadow: 0 10px 40px rgba(30, 40, 90, 0.10);
+        backdrop-filter: none;
+      }
+      header {
+        background: #ffffff;
+        box-shadow: 0 4px 16px rgba(30, 40, 90, 0.06);
+      }
+      .lang-toggle { border-color: rgba(25,35,80,0.14); background: #eef0f7; }
+      .chip-active { border-color: rgba(15,155,114,0.30); background: rgba(15,155,114,0.10); }
+      .chip-offline { color: #9a5b00; border-color: rgba(201,138,0,0.30); background: rgba(245,200,76,0.16); }
+      .lang-btn.active { box-shadow: 0 2px 6px rgba(201,138,0,0.35); }
+      .shortcut-toggle-btn { background: #eef0f7; box-shadow: none; }
+      .panel { box-shadow: 0 6px 20px rgba(30, 40, 90, 0.07); }
+      .panel::before { background: none; }
+      .chip { background: #eef0f7; border-color: rgba(25,35,80,0.10); }
+      .btn { box-shadow: 0 4px 10px rgba(201,138,0,0.28); }
+      .btn-secondary {
+        background: radial-gradient(circle at 30% 0, rgba(255,255,255,0.25), #5b7be0);
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(60, 90, 200, 0.25);
+      }
+      .btn-ghost { border-color: rgba(25,35,80,0.18); }
+      .btn:active { box-shadow: 0 2px 6px rgba(30,40,90,0.18); }
+      .input { border-color: rgba(25,35,80,0.16); background: #ffffff; }
+      .input:focus { box-shadow: 0 0 0 2px rgba(245,200,76,0.35); }
+      .search-row {
+        background: #ffffff;
+        border-color: rgba(25,35,80,0.12);
+        box-shadow: 0 4px 14px rgba(30,40,90,0.08);
+      }
+      .search-prefix { text-shadow: none; }
+      .source-chip { background: #ffffff; border-color: rgba(25,35,80,0.12); }
+      .source-dot.joox { background:#14b88a; color:#14b88a; }
+      .source-dot.puduoduo { background:#7cb342; color:#7cb342; }
+      .search-limit-inline select,
+      .playlist-select-tools select { background: #ffffff; border-color: rgba(25,35,80,0.16); }
+      .search-mini-item { background: #ffffff; border-color: rgba(25,35,80,0.06); }
+      .search-mini-item:hover { background: #eef2ff; box-shadow: 0 4px 12px rgba(30,40,90,0.10); }
+      .mini-badge { background: #eef0f7; border-color: rgba(25,35,80,0.12); }
+      .player-panel { background: radial-gradient(circle at 50% -40%, rgba(255,205,90,0.22), transparent 60%), var(--panel-glass); }
+      .cover-wrapper {
+        background: radial-gradient(circle at 30% 0, #ffffff, #e4e7f2);
+        box-shadow: 0 10px 24px rgba(30,40,90,0.16), 0 0 14px rgba(245,200,76,0.45);
+      }
+      .cover-disc { border-color: rgba(25,35,80,0.12); }
+      .source-pill { border-color: rgba(25,35,80,0.12); background: #eef0f7; }
+      .source-pill.source-netease { color:#d93b3b; }
+      .source-pill.source-qq { color:#0e8fa0; }
+      .source-pill.source-kuwo { color:#8e3fa3; }
+      .source-pill.source-joox { color:#0f9b72; }
+      .source-pill.source-kugou { color:#0b7fc0; }
+      .source-pill.source-migu { color:#d0532a; }
+      .source-pill.source-qqmp3 { color:#b86e00; }
+      .source-pill.source-fangpiw { color:#1f6fc4; }
+      .source-pill.source-gequbao { color:#c7356f; }
+      .source-pill.source-puduoduo { color:#4f8a1f; }
+      .source-pill.source-audius { color:#8a3a9e; }
+      .lossless-pill { border-color: rgba(15,155,114,0.45); background: rgba(15,155,114,0.10); }
+      .status-pill { border-color: rgba(25,35,80,0.12); background: #eef0f7; }
+      .progress-bar-wrapper { background: #e4e7f2; }
+      .progress-handle { box-shadow: 0 1px 6px rgba(30,40,90,0.30); }
+      .lyrics-container,
+      .lyrics-container.alt-style {
+        background:
+          radial-gradient(circle at 50% 0, rgba(255,215,130,0.20), transparent 60%),
+          radial-gradient(circle at 10% 100%, rgba(120,160,255,0.16), transparent 60%),
+          #ffffff;
+        border-color: rgba(25,35,80,0.10);
+        box-shadow: 0 6px 20px rgba(30,40,90,0.07);
+      }
+      .lyrics-line { color: rgba(60, 66, 100, 0.62); }
+      .lyrics-line.active,
+      .fs-lyrics-line.active {
+        background: linear-gradient(120deg, #e08a00, #e0408f, #1a8fd8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        text-shadow: none;
+      }
+      .playlist-panel { background: radial-gradient(circle at 100% -40%, rgba(120,175,255,0.18), transparent 60%), var(--panel-glass); }
+      .playlist-tabs { border-color: rgba(25,35,80,0.12); background: #eef0f7; }
+      .playlist-tab.active {
+        background: radial-gradient(circle at 30% 0, rgba(255,255,255,0.25), #4f8fe8);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(60,120,220,0.35);
+      }
+      .btn-import { border-color: rgba(60,130,220,0.25); box-shadow: none; }
+      .playlist-bar {
+        background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.90));
+        border-bottom-color: rgba(25,35,80,0.08);
+      }
+      .playmode-btn { background: #eef0f7; box-shadow: none; }
+      .playmode-btn.active {
+        background: radial-gradient(circle at 30% 0, rgba(255,255,255,0.25), #4f8fe8);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(60,120,220,0.35);
+      }
+      .track-item { background: #ffffff; border-color: rgba(25,35,80,0.06); }
+      .track-item:hover { background: #eef2ff; box-shadow: 0 4px 12px rgba(30,40,90,0.10); }
+      .track-item.playing { box-shadow: 0 0 0 1px var(--accent), 0 4px 14px rgba(245,200,76,0.40); }
+      .btn-fav-active { box-shadow: 0 2px 10px rgba(227,57,91,0.40); }
+      .btn-locklrc-active { box-shadow: 0 2px 10px rgba(201,138,0,0.35); }
+      #toast {
+        background: rgba(255,255,255,0.97);
+        border-color: rgba(25,35,80,0.10);
+        box-shadow: 0 8px 24px rgba(30,40,90,0.16);
+      }
+      .search-results-mini::-webkit-scrollbar-track,
+      .playlist-main::-webkit-scrollbar-track,
+      .lyrics-container::-webkit-scrollbar-track { background: #eef0f7; }
+      .search-results-mini::-webkit-scrollbar-thumb,
+      .playlist-main::-webkit-scrollbar-thumb,
+      .lyrics-container::-webkit-scrollbar-thumb { box-shadow: none; }
+      .search-results-mini,
+      .playlist-main,
+      .lyrics-container { scrollbar-color: rgba(90,140,220,0.7) #eef0f7; }
+      .modal-backdrop { background: rgba(30, 36, 60, 0.35); }
+      .modal {
+        background: #ffffff;
+        color: var(--text-main);
+        border-color: rgba(25,35,80,0.10);
+        box-shadow: 0 16px 40px rgba(30,40,90,0.20);
+      }
+      .modal-close-btn { color: #8a90ab; }
+      .modal input,
+      .modal textarea { border-color: rgba(25,35,80,0.16); background: #f6f7fb; }
+      .modal-hint code { color: #9a5b00; }
+      .shortcut-card { background: #f6f7fb; border-color: rgba(25,35,80,0.08); }
+      .shortcut-key kbd { border-color: rgba(25,35,80,0.25); background: #ffffff; }
+      #auth-overlay {
+        background:
+          radial-gradient(circle at 20% 10%, rgba(255,215,130,0.25), transparent 55%),
+          radial-gradient(circle at 85% 90%, rgba(130,170,255,0.22), transparent 58%),
+          #f6f7fb;
+      }
+      .auth-card {
+        background: #ffffff;
+        border-color: rgba(25,35,80,0.08);
+        box-shadow: 0 20px 50px rgba(30,40,90,0.14);
+      }
+      .auth-logo { border-color: rgba(25,35,80,0.08); box-shadow: 0 8px 20px rgba(30,40,90,0.18); }
+      .auth-field input { border-color: rgba(25,35,80,0.16); background: #f6f7fb; }
+      .account-chip-btn { border-color: rgba(25,35,80,0.14); background: #ffffff; }
+      .account-chip-btn:hover { background: #eef2ff; }
+      .account-info-box { background: #f6f7fb; border-color: rgba(25,35,80,0.08); }
+      .btn-danger { box-shadow: 0 4px 10px rgba(227,57,91,0.30); }
+      .lyrics-expand-btn {
+        border-color: rgba(25,35,80,0.14);
+        background: rgba(255,255,255,0.92);
+        box-shadow: 0 2px 8px rgba(30,40,90,0.12);
+      }
+      .lyrics-expand-btn:hover { background: #eef2ff; }
+      #fullscreen-lyrics-modal,
+      #fullscreen-lyrics-modal.alt-style {
+        background:
+          radial-gradient(circle at 50% 8%, rgba(255,215,130,0.28), transparent 55%),
+          radial-gradient(circle at 12% 92%, rgba(120,160,255,0.22), transparent 55%),
+          #f6f7fb;
+      }
+      .fs-lyrics-header { border-bottom-color: rgba(25,35,80,0.08); }
+      .fs-lyrics-cover { background: #e4e7f2; border-color: rgba(25,35,80,0.10); }
+      .fs-lyrics-close-btn { border-color: rgba(25,35,80,0.16); background: #ffffff; }
+      .fs-lyrics-line { color: rgba(60, 66, 100, 0.55); }
+      .fs-lyrics-line:hover { background: rgba(25,35,80,0.04); }
+      .fs-lyrics-footer { border-top-color: rgba(25,35,80,0.08); }
+      .region-pill { border-color: rgba(25,35,80,0.12); background: #ffffff; }
+      .region-pill.active { box-shadow: 0 2px 8px rgba(201,138,0,0.35); }
+      .track-extra-badge { border-color: rgba(25,35,80,0.12); background: #eef0f7; }
+      .track-extra-badge.region-cn { color: #9a5b00; }
+      .track-extra-badge.region-us { color: #0b7fc0; }
+      .track-extra-badge.region-jpkr { color: #c7356f; }
+    }
+    @media (prefers-color-scheme: light) and (max-width: 900px) {
+      html, body, .app { background: #f6f7fb; }
     }
   </style>
 </head>

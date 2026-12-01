@@ -1,5 +1,5 @@
 /* MusicSquare PWA Service Worker: Cache-first shell with reliable background revalidation & update notify */
-const CACHE_VERSION = 'v18';
+const CACHE_VERSION = 'v19';
 const CACHE_NAME = `musicsquare-shell-${CACHE_VERSION}`;
 
 /* 核心应用壳：任一失败将中止新 SW 安装，保住旧缓存，杜绝白屏 */
