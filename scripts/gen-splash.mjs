@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * 生成 iOS apple-touch-startup-image 启动图（一套品牌色，浅/深色系统共用，文件名 icons/splash/musicsquare-WxH.png）。
- * 直接取 index.html 里的 #boot-splash 开屏衔接层（HTML + 样式），用无头 Chrome 按各机型尺寸截图，
- * 保证"系统启动图"与"网页首帧"像素级一致，消除切换时的跳色/闪屏。
+ * 画面来自 scripts/splash-template.html（#boot-splash 的 HTML + 样式），用无头 Chrome 按各机型尺寸截图。
+ * 页面里不再放同款 HTML 衔接层（与 MoonTV 一致），避免网页视口与启动图坐标不同导致 logo 跳动。
  *
  * 用法：node scripts/gen-splash.mjs   （需要本机安装 Google Chrome）
  * 改完后 iPhone 上必须删除主屏图标重新"添加到主屏幕"，iOS 只在添加时抓取启动图。
@@ -14,10 +14,11 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+const html = readFileSync(join(root, 'scripts', 'splash-template.html'), 'utf8');
+const OUT_DIR = process.env.OUT_DIR || join(root, 'icons', 'splash');
 
 const markup = html.match(/<div id="boot-splash"[\s\S]*?<\/svg><\/div><\/div>/);
-if (!markup) throw new Error('index.html 中找不到 #boot-splash');
+if (!markup) throw new Error('splash-template.html 中找不到 #boot-splash');
 
 // 与 index.html 中的 <link rel="apple-touch-startup-image"> 一一对应
 export const DEVICES = [
@@ -36,10 +37,10 @@ export const DEVICES = [
 ];
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const style = html.match(/<style id="boot-splash-style">([\s\S]*?)<\/style>/);
-if (!style) throw new Error('index.html 中找不到 <style id="boot-splash-style">');
+const style = html.match(/<style>([\s\S]*?)<\/style>/);
+if (!style) throw new Error('splash-template.html 中找不到 <style>');
 
-// 直接复用 index.html 里衔接层的样式（单一来源），只覆盖定位：
+// 复用模板里的样式，只覆盖定位：
 // Chrome 窗口最小宽度约 500px，所以画一个 w×h 的固定画布放在左上角，截图后再裁剪到 w×h
 const pageFor = (w, h) => `<!doctype html><html><head><meta charset="utf-8">
 <style>${style[1]}</style>
@@ -68,9 +69,9 @@ function shoot(args, out) {
 }
 
 try {
-  mkdirSync(join(root, 'icons', 'splash'), { recursive: true });
+  mkdirSync(OUT_DIR, { recursive: true });
   for (const [w, h, dpr] of DEVICES) {
-    const out = join(root, 'icons', 'splash', `musicsquare-${w * dpr}x${h * dpr}.png`);
+    const out = join(OUT_DIR, `musicsquare-${w * dpr}x${h * dpr}.png`);
     writeFileSync(file, pageFor(w, h));
     const winW = Math.max(w, 600);
     await shoot([

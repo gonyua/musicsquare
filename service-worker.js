@@ -1,13 +1,12 @@
 /* MusicSquare PWA Service Worker: Cache-first shell with reliable background revalidation & update notify */
-const CACHE_VERSION = 'v20';
+const CACHE_VERSION = 'v21';
 const CACHE_NAME = `musicsquare-shell-${CACHE_VERSION}`;
 
 /* 核心应用壳：任一失败将中止新 SW 安装，保住旧缓存，杜绝白屏 */
 const PRECACHE_CORE = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './js/vendor/echarts.min.js?v=5.5.1'
+  './manifest.webmanifest'
 ];
 
 /* 静态资源：失败不阻塞安装 */
@@ -127,12 +126,9 @@ async function revalidateAsset(cache, request, cached, isHtmlDoc) {
 }
 
 async function matchShellFromCache(cache, request) {
-  const candidates = [
-    await cache.match(request),
-    await cache.match(toAbsoluteUrl('./index.html')),
-    await cache.match(toAbsoluteUrl('./'))
-  ];
-  for (const res of candidates) {
+  // 依次查找，命中即返回（冷启动时少做几次缓存查询）
+  for (const key of [request, toAbsoluteUrl('./index.html'), toAbsoluteUrl('./')]) {
+    const res = await cache.match(key);
     if (res && isHtmlResponse(res)) return res;
   }
   return null;
